@@ -12,7 +12,7 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "*",
         allow: "/",
         // Keep private / non-content routes out of the index.
-        disallow: ["/api/", "/dashboard", "/login", "/register"],
+        disallow: ["/api/", "/dashboard", "/admin", "/account", "/login", "/register"],
       },
     ],
     sitemap: `${base}/sitemap.xml`,

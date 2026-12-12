@@ -13,6 +13,7 @@ import { VerifyBanner } from "@/components/VerifyBanner";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { siteUrl, absoluteUrl, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
+import { SOCIAL_URLS } from "@/lib/social";
 
 // Fonts are self-hosted from committed woff2 files (src/app/fonts) via
 // next/font/local — no network fetch at build OR runtime, so the build can
@@ -92,12 +93,26 @@ export default async function RootLayout({
     unverified = !!u && !u.emailVerified;
   }
 
+  const orgId = `${siteUrl()}/#organization`;
+  const organizationLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": orgId,
+    name: SITE_NAME,
+    url: siteUrl(),
+    description: SITE_DESCRIPTION,
+    logo: absoluteUrl("/logos/logo.png"),
+    // Links the brand to its official social profiles (knowledge-panel signal).
+    sameAs: SOCIAL_URLS,
+  };
   const websiteLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: SITE_NAME,
     url: siteUrl(),
     description: SITE_DESCRIPTION,
+    inLanguage: "en-GB",
+    publisher: { "@id": orgId },
     potentialAction: {
       "@type": "SearchAction",
       target: {
@@ -111,6 +126,7 @@ export default async function RootLayout({
   return (
     <html lang="en" className={`${bebas.variable} ${inter.variable}`}>
       <body>
+        <JsonLd data={organizationLd} />
         <JsonLd data={websiteLd} />
         <Nav session={session} />
         <main style={{ paddingTop: 64, minHeight: "calc(100vh - 64px)" }}>

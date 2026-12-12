@@ -1,14 +1,6 @@
 import Link from "next/link";
 import { NewsletterSignup } from "./NewsletterSignup";
-
-// Official RevMeets social accounts (footer icons). Update the URL to change a
-// link; remove an entry to drop its icon.
-const SOCIALS = [
-  { icon: "instagram", label: "RevMeets on Instagram", url: "https://instagram.com/revmeets" },
-  { icon: "tiktok", label: "RevMeets on TikTok", url: "https://www.tiktok.com/@revmeetsuk" },
-  { icon: "facebook-f", label: "RevMeets on Facebook", url: "https://facebook.com/revmeets" },
-  { icon: "x-twitter", label: "RevMeets on X", url: "https://x.com/revmeets" },
-];
+import { SOCIAL_LINKS as SOCIALS } from "@/lib/social";
 
 export function Footer() {
   return (
