@@ -15,8 +15,10 @@ export async function bootstrapProfileForRole(
     await prisma.club.create({
       data: {
         ownerId: userId,
-        name: `${name}'s Club`,
-        slug: uniqueSlug(`${name}-club`),
+        // Club accounts sign up with their club name, which is also the account
+        // display name — use it directly for the club profile.
+        name,
+        slug: uniqueSlug(name),
         description: "Tell the community about your club and the events you run.",
         location: "United Kingdom",
       },

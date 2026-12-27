@@ -38,11 +38,11 @@
 
 ## 2. Accounts & Authentication
 
-- ✅ Three account types chosen at sign-up: **Car Enthusiast**, **Event Host / Club**, **Venue**
+- ✅ Three account types chosen at sign-up: **Car Enthusiast** (first + last name), **Club** and **Venue** (which sign up with their club/venue name — used as both the account display name and the profile name). Sign-up also has a Confirm-password field
 - ✅ Email + password auth (bcrypt-hashed, minimum 8 chars)
 - ✅ **Google sign-in** (OAuth 2.0 / OpenID Connect) with signed state + CSRF nonce; links to existing email accounts automatically; carries chosen account type through sign-up
 - ✅ JWT session cookies (30-day, httpOnly, secure in production)
-- ✅ Host/venue accounts get an editable club/venue profile bootstrapped at sign-up (email or Google)
+- ✅ Club/venue accounts get an editable club/venue profile bootstrapped at sign-up (email or Google), named after the club/venue name they signed up with
 - ✅ Clear error when a Google-only account tries password login
 - ✅ Login/register pages redirect back to where the user was (`?next=`)
 - ✅ **Password reset** — "Forgot password?" flow with an emailed, 1-hour, single-use signed link (stateless; invalidated once the password changes); logs in automatically after reset
@@ -222,6 +222,7 @@
 
 | Date | Commit | Change |
 | --- | --- | --- |
+| 2026-12-27 | `36e6fcd` | **Sign-up refinements:** renamed the "Event Host / Club" account type to **Club**; club and venue sign-ups now collect the **club/venue name** (one field) which becomes the account display name *and* the club/venue profile name (club no longer suffixed "'s Club"); enthusiasts still use first + last name; and added a working **Confirm password** field (client-side match check before submit) |
 | 2026-12-12 | `bef233d` | **SEO pass:** added **Organization** JSON-LD (logo + `sameAs` to the four social accounts, linked from the WebSite node as `publisher`) for brand/knowledge-panel signals; hardened the `JsonLd` component to escape `<`/`>`/`&` so user-supplied event/club/venue text can't break out of the structured-data script; and blocked `/admin` + `/account` in `robots.txt`. (Audit confirmed strong existing SEO: per-page canonicals incl. filtered list pages, Event/breadcrumb schema, full sitemap.) |
 | 2026-11-27 | `acc6065` | **Footer social links live:** the footer social icons are now real links (open in a new tab) to the official accounts — Instagram `@revmeets`, TikTok `@revmeetsuk`, Facebook `revmeets`, X `@revmeets`; removed the YouTube icon (no channel). Managed via a `SOCIALS` config at the top of `Footer.tsx` |
 | 2026-11-25 | `8fca3c0` | **Address autocomplete → Places API (New):** switched `AddressAutocomplete` from the classic widget (legacy Places API) to the new `AutocompleteSuggestion` API with its own session token + custom dark dropdown, so it works on projects that only enabled "Places API (New)"; also added the autocomplete to the event **address / meeting point** field |

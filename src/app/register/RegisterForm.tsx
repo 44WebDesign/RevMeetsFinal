@@ -7,7 +7,7 @@ import { GoogleButton, OrDivider } from "@/components/GoogleButton";
 
 const ROLE_OPTIONS = [
   { value: "ENTHUSIAST", label: "Car Enthusiast", icon: "fa-user", blurb: "Find & attend events" },
-  { value: "ORGANISER", label: "Event Host / Club", icon: "fa-flag-checkered", blurb: "Create & promote events" },
+  { value: "ORGANISER", label: "Club", icon: "fa-flag-checkered", blurb: "Create & promote events" },
   { value: "VENUE", label: "Venue", icon: "fa-warehouse", blurb: "Promote your location" },
 ] as const;
 
@@ -21,20 +21,32 @@ export function RegisterForm({ googleEnabled }: { googleEnabled: boolean }) {
   );
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  // Club / venue accounts sign up with their business name, which becomes the
+  // account display name (account page + front-facing) and the club/venue name.
+  const [orgName, setOrgName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [company, setCompany] = useState(""); // honeypot
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const isBusiness = role === "ORGANISER" || role === "VENUE";
+  const businessLabel = role === "ORGANISER" ? "Club name" : "Venue name";
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
     setError(null);
+    if (password !== confirmPassword) {
+      setError("Passwords don't match.");
+      return;
+    }
+    const name = isBusiness ? orgName.trim() : `${firstName} ${lastName}`.trim();
+    setBusy(true);
     const res = await fetch("/api/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: `${firstName} ${lastName}`.trim(), email, password, role, company }),
+      body: JSON.stringify({ name, email, password, role, company }),
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok) {
@@ -91,23 +103,43 @@ export function RegisterForm({ googleEnabled }: { googleEnabled: boolean }) {
         </>
       )}
 
-      <div style={{ marginBottom: "1rem", display: "grid", gridTemplateColumns: "1fr 1fr", gap: ".75rem" }} className="name-grid">
-        <div>
-          <label className="field-label">First name</label>
-          <input className="field-input" value={firstName} onChange={(e) => setFirstName(e.target.value)} required placeholder="First name" />
+      {isBusiness ? (
+        <div style={{ marginBottom: "1rem" }}>
+          <label className="field-label">{businessLabel}</label>
+          <input
+            className="field-input"
+            value={orgName}
+            onChange={(e) => setOrgName(e.target.value)}
+            required
+            placeholder={role === "ORGANISER" ? "e.g. Apex Drivers Club" : "e.g. Silverstone Paddock"}
+          />
+          <p style={{ fontSize: ".72rem", color: "var(--mut)", marginTop: ".35rem" }}>
+            This is your public display name.
+          </p>
         </div>
-        <div>
-          <label className="field-label">Last name</label>
-          <input className="field-input" value={lastName} onChange={(e) => setLastName(e.target.value)} required placeholder="Last name" />
+      ) : (
+        <div style={{ marginBottom: "1rem", display: "grid", gridTemplateColumns: "1fr 1fr", gap: ".75rem" }} className="name-grid">
+          <div>
+            <label className="field-label">First name</label>
+            <input className="field-input" value={firstName} onChange={(e) => setFirstName(e.target.value)} required placeholder="First name" />
+          </div>
+          <div>
+            <label className="field-label">Last name</label>
+            <input className="field-input" value={lastName} onChange={(e) => setLastName(e.target.value)} required placeholder="Last name" />
+          </div>
         </div>
-      </div>
+      )}
       <div style={{ marginBottom: "1rem" }}>
         <label className="field-label">Email</label>
         <input type="email" className="field-input" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="you@example.com" />
       </div>
-      <div style={{ marginBottom: "1.5rem" }}>
+      <div style={{ marginBottom: "1rem" }}>
         <label className="field-label">Password</label>
-        <input type="password" className="field-input" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="At least 8 characters" />
+        <input type="password" className="field-input" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} placeholder="At least 8 characters" />
+      </div>
+      <div style={{ marginBottom: "1.5rem" }}>
+        <label className="field-label">Confirm password</label>
+        <input type="password" className="field-input" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required placeholder="Re-enter your password" />
       </div>
 
       {error && (
