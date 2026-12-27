@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ImageField } from "./ImageField";
 import { AddressAutocomplete } from "./AddressAutocomplete";
+import { CLUB_CATEGORIES } from "@/lib/enums";
 
 export type ClubFormValues = {
   name: string;
@@ -25,6 +26,19 @@ export function ClubForm({ initial }: { initial: ClubFormValues }) {
   function set<K extends keyof ClubFormValues>(k: K, val: ClubFormValues[K]) {
     setV((p) => ({ ...p, [k]: val }));
     setSaved(false);
+  }
+
+  // Categories are stored as a comma-separated string; edit them as a set of
+  // toggle chips so there's no free-typing (avoids typos / inconsistent values).
+  const selectedCats = new Set(
+    v.categories.split(",").map((s) => s.trim()).filter(Boolean),
+  );
+  function toggleCat(cat: string) {
+    const next = new Set(selectedCats);
+    if (next.has(cat)) next.delete(cat);
+    else next.add(cat);
+    // Keep the canonical order from CLUB_CATEGORIES.
+    set("categories", CLUB_CATEGORIES.filter((c) => next.has(c)).join(", "));
   }
 
   async function submit(e: React.FormEvent) {
@@ -89,8 +103,36 @@ export function ClubForm({ initial }: { initial: ClubFormValues }) {
         </div>
       </div>
       <div>
-        <label className="field-label">Categories (comma separated)</label>
-        <input className="field-input" value={v.categories} onChange={(e) => set("categories", e.target.value)} placeholder="Track Days, Meets, JDM" />
+        <label className="field-label">Categories</label>
+        <p style={{ fontSize: ".72rem", color: "var(--mut)", margin: ".2rem 0 .6rem" }}>
+          Pick what your club is about.
+        </p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: ".5rem" }}>
+          {CLUB_CATEGORIES.map((cat) => {
+            const on = selectedCats.has(cat);
+            return (
+              <button
+                type="button"
+                key={cat}
+                onClick={() => toggleCat(cat)}
+                aria-pressed={on}
+                style={{
+                  background: on ? "rgba(255,95,31,.12)" : "var(--bg)",
+                  border: `1px solid ${on ? "var(--or)" : "var(--bdr2)"}`,
+                  color: on ? "var(--or)" : "var(--mut)",
+                  borderRadius: 100,
+                  padding: ".35rem .85rem",
+                  fontSize: ".8rem",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  transition: "all .15s",
+                }}
+              >
+                {on ? "✓ " : ""}{cat}
+              </button>
+            );
+          })}
+        </div>
       </div>
       <ImageField label="Logo / cover image (optional)" value={v.imageUrl} onChange={(url) => set("imageUrl", url)} />
       <div>

@@ -64,6 +64,36 @@ const CATEGORY_COPY: Record<EventType, { heading: string; intro: string }> = {
     intro:
       "Weekly car park meets, club nights and community gatherings — the grassroots of UK car culture, all in one place.",
   },
+  CARS_AND_COFFEE: {
+    heading: "CARS & COFFEE",
+    intro:
+      "Relaxed morning gatherings over a brew — all makes and models welcome. Find Cars & Coffee meets happening near you.",
+  },
+  BREAKFAST_MEET: {
+    heading: "BREAKFAST MEETS",
+    intro:
+      "Early starts, bacon rolls and a car park full of motors. Discover local breakfast meets across the UK.",
+  },
+  CRUISE: {
+    heading: "CRUISES & CONVOYS",
+    intro:
+      "Organised road runs, scenic convoys and group drives with a set meeting point and route. Find a cruise near you.",
+  },
+  SHOW_AND_SHINE: {
+    heading: "SHOW & SHINE",
+    intro:
+      "Clean builds on display and friendly judging — show off your pride and joy at a Show & Shine near you.",
+  },
+  CHARITY_MEET: {
+    heading: "CHARITY MEETS",
+    intro:
+      "Car meets and cruises raising money for good causes. Find charity events to support near you.",
+  },
+  EURO_MEET: {
+    heading: "EURO MEETS",
+    intro:
+      "VWs, Audis, BMWs and the whole Euro scene. Find European car meets and showcases happening near you.",
+  },
 };
 
 export async function generateMetadata({

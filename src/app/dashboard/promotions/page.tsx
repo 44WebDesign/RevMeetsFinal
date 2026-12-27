@@ -61,7 +61,13 @@ export default async function PromotionsPage({
             {stripeConfigured() ? (
               <p style={{ fontSize: ".85rem" }}>Open an event&apos;s <strong>Manage</strong> page, or your club/venue profile, to feature it.</p>
             ) : (
-              <p style={{ fontSize: ".85rem" }}>Paid promotion isn&apos;t enabled on this site yet.</p>
+              <p style={{ fontSize: ".85rem" }}>
+                Want to feature an event, club or venue?{" "}
+                <Link href="/promote" style={{ color: "var(--or)", textDecoration: "none", fontWeight: 600 }}>
+                  Get in touch about promotion
+                </Link>
+                .
+              </p>
             )}
           </div>
         ) : (

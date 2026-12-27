@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 
-export function ContactForm({ defaultEmail = "" }: { defaultEmail?: string }) {
+export function ContactForm({ defaultEmail = "", defaultMessage = "" }: { defaultEmail?: string; defaultMessage?: string }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState(defaultEmail);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(defaultMessage);
   const [company, setCompany] = useState(""); // honeypot
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [msg, setMsg] = useState("");

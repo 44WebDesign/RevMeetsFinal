@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { formatDate } from "@/lib/utils";
 
@@ -85,7 +86,11 @@ export function PromoteCard({
             </button>
           ) : (
             <p style={{ fontSize: ".85rem", color: "var(--mut)" }}>
-              <i className="fas fa-circle-info" /> Paid promotion isn&apos;t enabled on this site yet.
+              <i className="fas fa-circle-info" /> Want to feature this {kind}?{" "}
+              <Link href="/promote" style={{ color: "var(--or)", textDecoration: "none", fontWeight: 600 }}>
+                Get in touch about promotion
+              </Link>
+              .
             </p>
           )}
         </>
