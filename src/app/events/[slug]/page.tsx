@@ -85,15 +85,23 @@ export async function generateMetadata({
 
 export default async function EventDetail({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ created?: string; updated?: string }>;
 }) {
   const { slug } = await params;
+  const sp = await searchParams;
   const session = await getSession();
 
   const event = await getEvent(slug);
 
   if (!event) notFound();
+
+  // Owner (or admin) sees an Edit button; just-created/updated shows a banner.
+  const isOwner = !!session && (session.sub === event.organiserId || session.role === "ADMIN");
+  const justCreated = sp?.created === "1";
+  const justUpdated = sp?.updated === "1";
 
   const registered = session
     ? !!(await prisma.registration.findUnique({
@@ -281,11 +289,44 @@ export default async function EventDetail({
           imageUrl: event.imageUrl,
         }}
       />
+      {(justCreated || justUpdated) && (
+        <div
+          style={{
+            background: "rgba(76,175,80,.12)",
+            borderBottom: "1px solid rgba(76,175,80,.35)",
+            color: "#8fe58f",
+            padding: ".85rem 1.5rem",
+            textAlign: "center",
+            fontSize: ".92rem",
+            fontWeight: 600,
+          }}
+        >
+          <i className="fas fa-circle-check" />{" "}
+          {justCreated ? "🏁 Your event has been created." : "Your changes have been saved."}
+        </div>
+      )}
       <div className="container" style={{ padding: ".9rem 1.5rem 0" }}>
         <Breadcrumbs items={crumbs} />
       </div>
       {/* Hero image */}
       <div style={{ position: "relative", height: 360, overflow: "hidden" }}>
+        {isOwner && (
+          <Link
+            href={`/dashboard/events/${event.id}/edit`}
+            className="btn-ghost"
+            style={{
+              position: "absolute",
+              top: "1rem",
+              right: "1.5rem",
+              zIndex: 2,
+              background: "rgba(8,8,8,.65)",
+              backdropFilter: "blur(4px)",
+              color: "#fff",
+            }}
+          >
+            <i className="fas fa-pen" /> Edit event
+          </Link>
+        )}
         <Image
           src={event.imageUrl || fallbackImg}
           alt={event.title}

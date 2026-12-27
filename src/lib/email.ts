@@ -59,18 +59,18 @@ export async function sendEmail(opts: {
 // Simple branded wrapper shared by all emails.
 export function emailShell(title: string, bodyHtml: string): string {
   return `
-  <div style="background:#0b0b0b;padding:32px 16px;font-family:Arial,Helvetica,sans-serif">
-    <div style="max-width:560px;margin:0 auto;background:#161616;border:1px solid #262626;border-radius:8px;overflow:hidden">
-      <div style="background:#111;padding:16px 24px;border-bottom:2px solid #FF5F1F">
+  <div style="background:#0b0b0b;padding:32px 20px;font-family:Arial,Helvetica,sans-serif">
+    <div style="max-width:560px;margin:0 auto">
+      <div style="padding-bottom:14px;border-bottom:2px solid #FF5F1F">
         <a href="${absoluteUrl("/")}" style="text-decoration:none">
           <img src="${absoluteUrl("/logos/logo.png")}" alt="RevMeets" width="150" height="75" style="display:block;border:0;width:150px;height:auto" />
         </a>
       </div>
-      <div style="padding:24px;color:#e8e8e8">
+      <div style="padding:24px 0;color:#e8e8e8">
         <h1 style="font-size:18px;margin:0 0 12px;color:#fff">${title}</h1>
         ${bodyHtml}
       </div>
-      <div style="padding:16px 24px;border-top:1px solid #262626;color:#777;font-size:12px">
+      <div style="padding-top:16px;border-top:1px solid #262626;color:#777;font-size:12px">
         ${SITE_NAME} — the UK's platform for car events. <a href="${absoluteUrl("/")}" style="color:#FF5F1F">Browse events</a>
       </div>
     </div>

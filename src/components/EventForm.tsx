@@ -151,7 +151,8 @@ export function EventForm({
           /* fall through — the event was still created */
         }
       }
-      router.push(`/events/${data.slug}`);
+      // Flag the redirect so the event page shows a confirmation banner.
+      router.push(`/events/${data.slug}?${mode === "create" ? "created" : "updated"}=1`);
       router.refresh();
     } else {
       setError(
