@@ -139,6 +139,7 @@
 *(Active when `RESEND_API_KEY` is set; skipped gracefully otherwise)*
 
 - ✅ Registration confirmation email on first sign-up to an event
+- ✅ **Event-created confirmation email to the organiser** — a "Your event is live" (or "saved as a draft") message with the event details + link, sent in the background on creation
 - ✅ New-event alerts emailed to a club's followers on publish (in-app alert fires regardless of email config)
 - ✅ Daily pre-event reminder (8am cron via `vercel.json`) to registered attendees, deduplicated per registration
 - ✅ **Weekly "events near you" digest** (Monday 9am cron) — each opted-in member gets a short list of upcoming events near their saved location and from clubs/venues they follow; ranked (featured/sponsored first, then followed, then nearest / soonest), rate-limited per user, opt-out in account settings. A **featured event that's also relevant** to the member earns a labelled "Featured" top slot (capped so it never fills the email; irrelevant featured events are never shown). The same cron also emails **anonymous homepage newsletter subscribers** — events matched to their area text (city/region), falling back to soonest UK-wide, each with a tokenised one-click unsubscribe link and the same resend-gap throttling
@@ -222,6 +223,7 @@
 
 | Date | Commit | Change |
 | --- | --- | --- |
+| 2026-12-27 | `19f0146` | **Event-created confirmation email to the organiser** — on creating an event the organiser now gets a background "Your event is live" (or "saved as a draft") email with the event details + link; degrades gracefully when email is off and never blocks event creation |
 | 2026-12-27 | `da1c5a8` | **Email de-frame + event-create UX:** removed the boxed card frame from the shared email template (now a flat layout on the dark background — logo, orange rule, content, footer); after creating an event the redirect to its page shows a **"Your event has been created" confirmation banner** (and "Changes saved" after an edit); and the event page now shows an **Edit event** button in the hero when the logged-in organiser (or an admin) is viewing their own event |
 | 2026-12-27 | `4ddc2fc` | **Promotion enquiry page + category/type refinements:** replaced the "paid promotion isn't enabled" notices (promote card + promotions dashboard) with a link to a new **`/promote`** enquiry page (reuses the contact form, pre-filled); the club profile **categories** field is now a multi-select of chips (`CLUB_CATEGORIES`) instead of free text; and added six local-meet **event types** — Cars & Coffee, Breakfast Meet, Cruise / Convoy, Show & Shine, Charity Meet, Euro Meet (each with label/colour/slug/landing-page copy). Also renamed the `ORGANISER` role label to "Club" app-wide |
 | 2026-12-27 | `36e6fcd` | **Sign-up refinements:** renamed the "Event Host / Club" account type to **Club**; club and venue sign-ups now collect the **club/venue name** (one field) which becomes the account display name *and* the club/venue profile name (club no longer suffixed "'s Club"); enthusiasts still use first + last name; and added a working **Confirm password** field (client-side match check before submit) |

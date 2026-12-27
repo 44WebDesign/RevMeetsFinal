@@ -5,7 +5,7 @@ import { handle, ok, fail } from "@/lib/api";
 import { getEvents } from "@/lib/queries";
 import { uniqueSlug, formatDateTime } from "@/lib/utils";
 import { after } from "next/server";
-import { emailShell, eventButton, emailConfigured } from "@/lib/email";
+import { sendEmail, emailShell, eventButton, emailConfigured } from "@/lib/email";
 import { queuePerRecipientEmail } from "@/lib/bulkEmail";
 import { notifyMany, notifyAdmins } from "@/lib/notifications";
 import { absoluteUrl } from "@/lib/site";
@@ -153,6 +153,31 @@ export const POST = handle(async (req: Request) => {
       { subject: `New RevMeets event: ${ev.title}`, html: `<p style="margin:0"><strong>${ev.title}</strong> was just created by ${user.name}.</p><p style="margin:8px 0 0;color:#aaa">📍 ${ev.city} · ${formatDateTime(ev.startsAt)} · ${ev.status}</p>` },
     ),
   );
+
+  // Confirmation to the organiser who created it (background; email only).
+  if (emailConfigured()) {
+    const creatorEmail = user.email;
+    const live = ev.status === "PUBLISHED";
+    const url = absoluteUrl(`/events/${ev.slug}`);
+    after(() =>
+      sendEmail({
+        to: creatorEmail,
+        subject: live ? `Your event is live: ${ev.title}` : `Event saved: ${ev.title}`,
+        html: emailShell(
+          live ? "Your event is live 🏁" : "Your event has been saved",
+          `<p style="margin:0 0 10px">${
+            live
+              ? "Your event is now published on RevMeets and ready to share with the community."
+              : "Your event has been saved as a draft — publish it from your dashboard whenever you're ready."
+          }</p>
+           <p style="margin:0 0 6px"><strong>${ev.title}</strong></p>
+           <p style="margin:0;color:#aaa">📅 ${formatDateTime(ev.startsAt)}<br/>📍 ${ev.city}</p>
+           ${count > 1 ? `<p style="margin:12px 0 0;color:#aaa">${count} dates were created in this series.</p>` : ""}
+           ${eventButton(url, live ? "View your event" : "Open your event")}`,
+        ),
+      }),
+    );
+  }
 
   return ok({ id: event.id, slug: event.slug }, 201);
 });
