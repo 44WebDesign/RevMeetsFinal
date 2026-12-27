@@ -7,6 +7,7 @@ import { getSession } from "@/lib/auth";
 import { MapView } from "@/components/MapView";
 import { EventCard } from "@/components/EventCard";
 import { FollowButton } from "@/components/FollowButton";
+import { ProfileFollowing } from "@/components/ProfileFollowing";
 import { ShareBar } from "@/components/ShareBar";
 import { AmenityList } from "@/components/AmenityList";
 import { ReviewSection } from "@/components/ReviewSection";
@@ -15,7 +16,7 @@ import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { EnquiryButton } from "@/components/EnquiryButton";
 import { Breadcrumbs, breadcrumbLd } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
-import { getSavedEventIds } from "@/lib/queries";
+import { getSavedEventIds, getFollowedProfiles } from "@/lib/queries";
 import { absoluteUrl } from "@/lib/site";
 import { parseAmenities } from "@/lib/amenities";
 
@@ -109,6 +110,7 @@ export default async function VenueDetail({
     ? reviewRows.find((r) => r.userId === session.sub)?.rating ?? null
     : null;
   const isOwner = session?.sub === venue.ownerId;
+  const follows = await getFollowedProfiles(venue.ownerId);
 
   const venueLd = {
     "@context": "https://schema.org",
@@ -266,6 +268,8 @@ export default async function VenueDetail({
               ))}
             </div>
           )}
+
+          <ProfileFollowing name={venue.name} clubs={follows.clubs} venues={follows.venues} isOwner={isOwner} />
 
           <ReviewSection
             target="venue"

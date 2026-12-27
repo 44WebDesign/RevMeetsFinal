@@ -463,3 +463,27 @@ export async function getStats() {
   ]);
   return { events, users, clubs, venues: clubs + venues, cities: cityRows.length };
 }
+
+// Clubs & venues that a club/venue account (identified by its owner user) has
+// followed — shown on that profile's public page. Reuses the existing
+// ClubFollow / VenueFollow tables.
+export async function getFollowedProfiles(ownerUserId: string) {
+  const [clubFollows, venueFollows] = await Promise.all([
+    prisma.clubFollow.findMany({
+      where: { userId: ownerUserId },
+      select: { club: { select: { name: true, slug: true, imageUrl: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 60,
+    }),
+    prisma.venueFollow.findMany({
+      where: { userId: ownerUserId },
+      select: { venue: { select: { name: true, slug: true, imageUrl: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 60,
+    }),
+  ]);
+  return {
+    clubs: clubFollows.map((f) => f.club),
+    venues: venueFollows.map((f) => f.venue),
+  };
+}

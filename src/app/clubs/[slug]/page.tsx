@@ -6,13 +6,14 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { EventCard } from "@/components/EventCard";
 import { FollowButton } from "@/components/FollowButton";
+import { ProfileFollowing } from "@/components/ProfileFollowing";
 import { ShareBar } from "@/components/ShareBar";
 import { ReviewSection } from "@/components/ReviewSection";
 import { CalendarSubscribe } from "@/components/CalendarSubscribe";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { Breadcrumbs, breadcrumbLd } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
-import { getSavedEventIds } from "@/lib/queries";
+import { getSavedEventIds, getFollowedProfiles } from "@/lib/queries";
 import { absoluteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -105,6 +106,7 @@ export default async function ClubDetail({
     ? reviewRows.find((r) => r.userId === session.sub)?.rating ?? null
     : null;
   const isOwner = session?.sub === club.ownerId;
+  const follows = await getFollowedProfiles(club.ownerId);
 
   const clubLd = {
     "@context": "https://schema.org",
@@ -223,6 +225,8 @@ export default async function ClubDetail({
               ))}
             </div>
           )}
+
+          <ProfileFollowing name={club.name} clubs={follows.clubs} venues={follows.venues} isOwner={isOwner} />
 
           <ReviewSection
             target="club"
