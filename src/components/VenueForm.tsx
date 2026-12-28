@@ -27,12 +27,10 @@ export function VenueForm({ initial }: { initial: VenueFormValues }) {
   const router = useRouter();
   const [v, setV] = useState(initial);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
 
   function set<K extends keyof VenueFormValues>(k: K, val: VenueFormValues[K]) {
     setV((p) => ({ ...p, [k]: val }));
-    setSaved(false);
   }
 
   async function submit(e: React.FormEvent) {
@@ -59,8 +57,10 @@ export function VenueForm({ initial }: { initial: VenueFormValues }) {
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok) {
-      setSaved(true);
+      // Go to the public venue page with a confirmation flag.
+      router.push(`/venues/${data.slug}?saved=1`);
       router.refresh();
+      return;
     } else {
       setError(
         data.details
@@ -140,11 +140,6 @@ export function VenueForm({ initial }: { initial: VenueFormValues }) {
       {error && (
         <div style={{ background: "rgba(244,67,54,.1)", border: "1px solid rgba(244,67,54,.3)", color: "#ff6b5e", padding: ".75rem 1rem", borderRadius: 6, fontSize: ".85rem" }}>
           {error}
-        </div>
-      )}
-      {saved && (
-        <div style={{ background: "rgba(76,175,80,.1)", border: "1px solid rgba(76,175,80,.3)", color: "#7fd884", padding: ".75rem 1rem", borderRadius: 6, fontSize: ".85rem" }}>
-          <i className="fas fa-check" /> Venue profile saved.
         </div>
       )}
 

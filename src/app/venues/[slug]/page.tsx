@@ -66,10 +66,13 @@ export async function generateMetadata({
 
 export default async function VenueDetail({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ saved?: string }>;
 }) {
   const { slug } = await params;
+  const justSaved = (await searchParams)?.saved === "1";
   const session = await getSession();
 
   const venue = await getVenue(slug);
@@ -157,6 +160,21 @@ export default async function VenueDetail({
     <>
       <JsonLd data={venueLd} />
       <JsonLd data={breadcrumbLd(crumbs, absoluteUrl)} />
+      {justSaved && (
+        <div
+          style={{
+            background: "rgba(76,175,80,.12)",
+            borderBottom: "1px solid rgba(76,175,80,.35)",
+            color: "#8fe58f",
+            padding: ".85rem 1.5rem",
+            textAlign: "center",
+            fontSize: ".92rem",
+            fontWeight: 600,
+          }}
+        >
+          <i className="fas fa-circle-check" /> Your venue profile has been saved.
+        </div>
+      )}
       <div className="container" style={{ padding: ".9rem 1.5rem 0" }}>
         <Breadcrumbs items={crumbs} />
       </div>

@@ -224,6 +224,7 @@
 
 | Date | Commit | Change |
 | --- | --- | --- |
+| 2026-12-28 | `b20dadd` | **Venue save → redirect to the public page with a banner:** saving a venue profile now redirects to `/venues/<slug>?saved=1` and shows a "Your venue profile has been saved" banner at the top, instead of an inline confirmation on the edit form |
 | 2026-12-28 | `7409e55` | **Event venue picker → searchable + auto-fills address:** replaced the venue `<select>` on the event form with a **type-to-filter combobox** (shows the chosen venue as a chip with "Change"), so it stays usable with many venues; and selecting a venue now **populates the event's address, city and map location** (plus amenities) from the venue's details, all still editable |
 | 2026-12-27 | `088cc5d` | **Clubs & venues can follow each other, shown on profiles:** a new "Following" section on each club/venue public page lists the clubs & venues that profile follows (`ProfileFollowing` + `getFollowedProfiles`, reusing the existing follow tables — no schema change); business owners follow others with the existing Follow button, and an empty state nudges the owner to follow some |
 | 2026-12-27 | `19f0146` | **Event-created confirmation email to the organiser** — on creating an event the organiser now gets a background "Your event is live" (or "saved as a draft") email with the event details + link; degrades gracefully when email is off and never blocks event creation |
