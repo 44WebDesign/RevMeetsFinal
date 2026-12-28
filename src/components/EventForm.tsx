@@ -13,6 +13,7 @@ type VenueOption = {
   id: string;
   name: string;
   city: string;
+  address?: string;
   amenities?: string;
   lat?: number;
   lng?: number;
@@ -87,20 +88,21 @@ export function EventForm({
     setV((prev) => ({ ...prev, [key]: value }));
   }
 
-  // Selecting a venue pulls its amenities through as the starting selection
-  // (still fully editable below) and drops the pin at the venue's location.
-  function selectVenue(venueId: string) {
-    const venue = venues.find((x) => x.id === venueId);
+  // Selecting a venue populates the event's address/city/location + amenities
+  // from the venue (all still editable below). Clearing it just unlinks the
+  // venue and leaves the fields for the organiser to edit.
+  function selectVenue(venue: VenueOption | null) {
+    if (!venue) {
+      set("venueId", "");
+      return;
+    }
     setV((prev) => ({
       ...prev,
-      venueId,
-      ...(venue
-        ? {
-            amenities: venue.amenities ?? prev.amenities,
-            ...(venue.lat != null && venue.lng != null ? { lat: venue.lat, lng: venue.lng } : {}),
-            city: prev.city || venue.city,
-          }
-        : {}),
+      venueId: venue.id,
+      amenities: venue.amenities ?? prev.amenities,
+      ...(venue.address ? { address: venue.address } : {}),
+      ...(venue.city ? { city: venue.city } : {}),
+      ...(venue.lat != null && venue.lng != null ? { lat: venue.lat, lng: venue.lng } : {}),
     }));
   }
 
@@ -261,16 +263,9 @@ export function EventForm({
 
       <div>
         <label className="field-label">Venue (optional)</label>
-        <select className="field-select" value={v.venueId} onChange={(e) => selectVenue(e.target.value)}>
-          <option value="">No venue — custom location</option>
-          {venues.map((venue) => (
-            <option key={venue.id} value={venue.id}>
-              {venue.name} — {venue.city}
-            </option>
-          ))}
-        </select>
+        <VenueCombobox venues={venues} value={v.venueId} onSelect={selectVenue} />
         <p style={{ fontSize: ".72rem", color: "var(--mut)", marginTop: ".35rem" }}>
-          Picking a venue links it on the event page and pulls in its amenities and location — adjust either below.
+          Picking a venue links it on the event page and fills in its address, location and amenities — adjust any of them below. Leave blank for a custom location.
         </p>
       </div>
 
@@ -425,6 +420,124 @@ function Field({ label, children, full }: { label: string; children: React.React
     <div style={full ? { gridColumn: "1 / -1", flex: 1 } : { flex: 1 }}>
       <label className="field-label">{label}</label>
       {children}
+    </div>
+  );
+}
+
+// Searchable venue picker — type to filter instead of scrolling a long list.
+// Shows the chosen venue as a chip with a "Change" action.
+function VenueCombobox({
+  venues,
+  value,
+  onSelect,
+}: {
+  venues: VenueOption[];
+  value: string;
+  onSelect: (v: VenueOption | null) => void;
+}) {
+  const selected = venues.find((x) => x.id === value) || null;
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+
+  if (selected) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: ".6rem",
+          padding: ".55rem .8rem",
+          border: "1px solid var(--bdr2)",
+          borderRadius: 6,
+          background: "var(--bg)",
+        }}
+      >
+        <span style={{ fontSize: ".9rem", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          <i className="fas fa-warehouse" style={{ color: "#00BCD4", marginRight: ".5rem" }} />
+          <strong>{selected.name}</strong> <span style={{ color: "var(--mut)" }}>· {selected.city}</span>
+        </span>
+        <button
+          type="button"
+          className="btn-ghost"
+          onClick={() => {
+            onSelect(null);
+            setQuery("");
+          }}
+          style={{ fontSize: ".72rem", padding: ".3rem .7rem", flex: "none" }}
+        >
+          Change
+        </button>
+      </div>
+    );
+  }
+
+  const q = query.trim().toLowerCase();
+  const filtered = (q ? venues.filter((vn) => `${vn.name} ${vn.city}`.toLowerCase().includes(q)) : venues).slice(0, 12);
+
+  return (
+    <div style={{ position: "relative" }}>
+      <input
+        className="field-input"
+        value={query}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        placeholder={venues.length ? "Search your venues…" : "No venues yet — add one from your dashboard"}
+        autoComplete="off"
+        role="combobox"
+        aria-expanded={open}
+      />
+      {open && venues.length > 0 && (
+        <ul
+          role="listbox"
+          style={{
+            position: "absolute",
+            top: "calc(100% + 2px)",
+            left: 0,
+            right: 0,
+            zIndex: 2000,
+            margin: 0,
+            padding: 0,
+            listStyle: "none",
+            background: "#161616",
+            border: "1px solid var(--bdr2)",
+            borderRadius: 8,
+            boxShadow: "0 12px 30px rgba(0,0,0,.55)",
+            maxHeight: 280,
+            overflowY: "auto",
+          }}
+        >
+          {filtered.length === 0 ? (
+            <li style={{ padding: ".55rem .7rem", color: "var(--mut)", fontSize: ".85rem" }}>No venues match &ldquo;{query}&rdquo;</li>
+          ) : (
+            filtered.map((vn, i) => (
+              <li
+                key={vn.id}
+                role="option"
+                aria-selected={false}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  onSelect(vn);
+                  setQuery("");
+                  setOpen(false);
+                }}
+                style={{
+                  padding: ".5rem .7rem",
+                  cursor: "pointer",
+                  borderTop: i ? "1px solid var(--bdr)" : "none",
+                  fontSize: ".88rem",
+                }}
+              >
+                <strong>{vn.name}</strong> <span style={{ color: "var(--mut)" }}>· {vn.city}</span>
+              </li>
+            ))
+          )}
+        </ul>
+      )}
     </div>
   );
 }
