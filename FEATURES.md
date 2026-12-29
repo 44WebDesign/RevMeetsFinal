@@ -224,6 +224,7 @@
 
 | Date | Commit | Change |
 | --- | --- | --- |
+| 2026-12-29 | `49de73f` | **Club save redirect + professional email redesign:** saving a club profile now redirects to `/clubs/<slug>?saved=1` with a confirmation banner (matching venues); and every transactional email was redesigned — table-based layout for reliable cross-client rendering, a modern system-font stack (via a `<style>` block), cleaner hierarchy/spacing, a bulletproof CTA button, and a refined header/footer |
 | 2026-12-28 | `b20dadd` | **Venue save → redirect to the public page with a banner:** saving a venue profile now redirects to `/venues/<slug>?saved=1` and shows a "Your venue profile has been saved" banner at the top, instead of an inline confirmation on the edit form |
 | 2026-12-28 | `7409e55` | **Event venue picker → searchable + auto-fills address:** replaced the venue `<select>` on the event form with a **type-to-filter combobox** (shows the chosen venue as a chip with "Change"), so it stays usable with many venues; and selecting a venue now **populates the event's address, city and map location** (plus amenities) from the venue's details, all still editable |
 | 2026-12-27 | `088cc5d` | **Clubs & venues can follow each other, shown on profiles:** a new "Following" section on each club/venue public page lists the clubs & venues that profile follows (`ProfileFollowing` + `getFollowedProfiles`, reusing the existing follow tables — no schema change); business owners follow others with the existing Follow button, and an empty state nudges the owner to follow some |

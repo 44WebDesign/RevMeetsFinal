@@ -20,12 +20,10 @@ export function ClubForm({ initial }: { initial: ClubFormValues }) {
   const router = useRouter();
   const [v, setV] = useState(initial);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
 
   function set<K extends keyof ClubFormValues>(k: K, val: ClubFormValues[K]) {
     setV((p) => ({ ...p, [k]: val }));
-    setSaved(false);
   }
 
   // Categories are stored as a comma-separated string; edit them as a set of
@@ -60,8 +58,10 @@ export function ClubForm({ initial }: { initial: ClubFormValues }) {
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok) {
-      setSaved(true);
+      // Go to the public club page with a confirmation flag.
+      router.push(`/clubs/${data.slug}?saved=1`);
       router.refresh();
+      return;
     } else {
       setError(
         data.details
@@ -143,11 +143,6 @@ export function ClubForm({ initial }: { initial: ClubFormValues }) {
       {error && (
         <div style={{ background: "rgba(244,67,54,.1)", border: "1px solid rgba(244,67,54,.3)", color: "#ff6b5e", padding: ".75rem 1rem", borderRadius: 6, fontSize: ".85rem" }}>
           {error}
-        </div>
-      )}
-      {saved && (
-        <div style={{ background: "rgba(76,175,80,.1)", border: "1px solid rgba(76,175,80,.3)", color: "#7fd884", padding: ".75rem 1rem", borderRadius: 6, fontSize: ".85rem" }}>
-          <i className="fas fa-check" /> Club profile saved.
         </div>
       )}
 
