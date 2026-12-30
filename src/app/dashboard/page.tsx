@@ -108,13 +108,18 @@ export default async function DashboardPage() {
             </Link>
           )}
           {user.club && (
-            <Link href={`/clubs/${user.club.slug}`} className="btn-ghost">
-              <i className="fas fa-eye" /> View Public Club Page
+            <Link href={`/clubs/${user.club.slug}`} className="btn-or">
+              <i className="fas fa-eye" /> View My Public Page
             </Link>
           )}
           {user.venue && (
-            <Link href={`/venues/${user.venue.slug}`} className="btn-ghost">
-              <i className="fas fa-eye" /> View Public Venue Page
+            <Link href={`/venues/${user.venue.slug}`} className="btn-or">
+              <i className="fas fa-eye" /> View My Public Page
+            </Link>
+          )}
+          {!user.club && !user.venue && (
+            <Link href={`/members/${user.id}`} className="btn-or">
+              <i className="fas fa-eye" /> View My Public Page
             </Link>
           )}
         </div>

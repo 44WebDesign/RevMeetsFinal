@@ -198,7 +198,7 @@
 
 - ✅ Role-aware dashboard: hosts/venues see event stats (events, registrations, published/drafts) and manage their events; enthusiasts see events they're attending and who they follow
 - ✅ **Profile-completion nudge** — an endowed-progress card on the dashboard, **with steps tailored to the account type**: enthusiasts complete a bio / garage / home location / build photo; clubs complete their club page (description, location, categories, logo, gallery photo); venues complete their venue page (description, address, amenities, photo, gallery photo). Each step links to the right editor, with the next step as a CTA and a dismissible checklist
-- ✅ Quick links to edit club/venue profile and view public pages
+- ✅ Quick links to edit club/venue profile, plus a prominent **"View My Public Page"** button for every account type (member profile for enthusiasts, club/venue page for businesses)
 - ✅ **Organiser analytics** (`/dashboard/analytics`, hosts & venues) — headline stats (events, registrations, saves, event photos, average rating across their events + club/venue), a **registrations-over-time** area chart (last 12 weeks), and **top events** + **registrations-by-type** bar charts; rendered as dependency-free inline-SVG charts
 
 ## 14. Deployment & Infrastructure
@@ -228,6 +228,7 @@
 
 | Date | Commit | Change |
 | --- | --- | --- |
+| 2026-12-30 | `1942047` | **Obvious "View My Public Page" link on the dashboard:** every account type now gets a prominent button to view their own public page — enthusiasts to their member profile (`/members/<id>`, previously missing), clubs/venues to their public page (promoted from a ghost link) |
 | 2026-12-30 | `4af7c68` | **Per-type profiles, photo galleries & YouTube videos:** the dashboard "complete your profile" checklist now shows **steps tailored to the account type** (enthusiast / club / venue), each linking to the right editor. Added a **photo gallery for clubs and venues** (owner-only upload via the shared `PhotoGallery`/Vercel Blob, shown with a lightbox on the public page; `Photo` extended with `clubId`/`venueId`). Added an optional **YouTube video** on member, club and venue profiles — set via a link field on the account/club/venue edit forms, rendered as a responsive `youtube-nocookie` embed (`src/lib/youtube.ts` + `YouTubeEmbed`). Schema additions are additive/`db push`-safe; new `youtube.ts` + updated `profileCompletion.ts` unit tests pass |
 | 2026-12-29 | `49de73f` | **Club save redirect + professional email redesign:** saving a club profile now redirects to `/clubs/<slug>?saved=1` with a confirmation banner (matching venues); and every transactional email was redesigned — table-based layout for reliable cross-client rendering, a modern system-font stack (via a `<style>` block), cleaner hierarchy/spacing, a bulletproof CTA button, and a refined header/footer |
 | 2026-12-28 | `b20dadd` | **Venue save → redirect to the public page with a banner:** saving a venue profile now redirects to `/venues/<slug>?saved=1` and shows a "Your venue profile has been saved" banner at the top, instead of an inline confirmation on the edit form |
