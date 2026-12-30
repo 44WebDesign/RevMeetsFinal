@@ -20,18 +20,24 @@ export function PhotoGallery({
   title,
   photos,
   eventId,
+  clubId,
+  venueId,
   canAdd,
   currentUserId,
   isAdmin = false,
+  showUploader = true,
   emptyText = "No photos yet.",
   addPrompt = "Add a photo",
 }: {
   title: string;
   photos: GalleryPhoto[];
   eventId?: string;
+  clubId?: string;
+  venueId?: string;
   canAdd: boolean;
   currentUserId: string | null;
   isAdmin?: boolean;
+  showUploader?: boolean;
   emptyText?: string;
   addPrompt?: string;
 }) {
@@ -67,7 +73,13 @@ export function PhotoGallery({
     const res = await fetch("/api/photos", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url, caption: caption || null, eventId: eventId ?? null }),
+      body: JSON.stringify({
+        url,
+        caption: caption || null,
+        eventId: eventId ?? null,
+        clubId: clubId ?? null,
+        venueId: venueId ?? null,
+      }),
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok) {
@@ -161,13 +173,15 @@ export function PhotoGallery({
                   {p.caption && (
                     <p style={{ fontSize: ".8rem", color: "rgba(245,245,245,.85)", marginBottom: ".35rem", lineHeight: 1.4 }}>{p.caption}</p>
                   )}
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: ".4rem" }}>
-                    <span style={{ display: "flex", alignItems: "center", gap: ".4rem", fontSize: ".72rem", color: "var(--mut)" }}>
-                      <span style={{ width: 18, height: 18, borderRadius: "50%", background: p.avatarColor, color: "#fff", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: ".55rem", fontWeight: 700 }}>
-                        {p.uploaderName.slice(0, 2).toUpperCase()}
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: showUploader ? "space-between" : "flex-end", gap: ".4rem" }}>
+                    {showUploader && (
+                      <span style={{ display: "flex", alignItems: "center", gap: ".4rem", fontSize: ".72rem", color: "var(--mut)" }}>
+                        <span style={{ width: 18, height: 18, borderRadius: "50%", background: p.avatarColor, color: "#fff", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: ".55rem", fontWeight: 700 }}>
+                          {p.uploaderName.slice(0, 2).toUpperCase()}
+                        </span>
+                        {p.uploaderName}
                       </span>
-                      {p.uploaderName}
-                    </span>
+                    )}
                     {!canDelete && currentUserId && (
                       <ReportButton targetType="PHOTO" targetId={p.id} loggedIn compact />
                     )}

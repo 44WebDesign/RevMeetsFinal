@@ -44,6 +44,8 @@ model User {
   homeCity     String?
   homeLat      Float?
   homeLng      Float?
+  // Optional YouTube video shown on the member's public profile.
+  youtubeUrl   String?
   digestOptIn  Boolean   @default(true)
   lastDigestAt DateTime?
   createdAt    DateTime @default(now())
@@ -71,12 +73,20 @@ model Photo {
   uploader   User     @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
   eventId    String?
   event      Event?   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  // A gallery photo belongs to at most one of: an event, a club, or a venue.
+  // When all three are null it's the uploader's personal build gallery.
+  clubId     String?
+  club       Club?    @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  venueId    String?
+  venue      Venue?   @relation(fields: [venueId], references: [id], onDelete: Cascade)
   url        String
   caption    String?
   createdAt  DateTime @default(now())
 
   @@index([uploaderId])
   @@index([eventId])
+  @@index([clubId])
+  @@index([venueId])
 }
 
 // In-app notification (bell menu).
@@ -122,6 +132,8 @@ model Club {
   imageUrl    String?
   website     String?
   categories  String   @default("") // comma-separated tags
+  // Optional YouTube video shown on the public club page.
+  youtubeUrl  String?
   // Paid featured placement (see Promotion) — sorts first + gets a badge.
   featured      Boolean   @default(false)
   featuredUntil DateTime?
@@ -134,6 +146,7 @@ model Club {
   follows    ClubFollow[]
   reviews    Review[]
   promotions Promotion[]
+  photos     Photo[]
 }
 
 // Venue profile — a place that promotes itself as a location for meets/events
@@ -154,6 +167,8 @@ model Venue {
   capacity    Int?
   amenities   String   @default("") // comma-separated
   categories  String   @default("") // comma-separated
+  // Optional YouTube video shown on the public venue page.
+  youtubeUrl  String?
   // Paid featured placement (see Promotion) — sorts first + gets a badge.
   featured      Boolean   @default(false)
   featuredUntil DateTime?
@@ -166,6 +181,7 @@ model Venue {
   follows    VenueFollow[]
   reviews    Review[]
   promotions Promotion[]
+  photos     Photo[]
 }
 
 model Event {

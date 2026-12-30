@@ -8,6 +8,8 @@ import { MapView } from "@/components/MapView";
 import { EventCard } from "@/components/EventCard";
 import { FollowButton } from "@/components/FollowButton";
 import { ProfileFollowing } from "@/components/ProfileFollowing";
+import { PhotoGallery } from "@/components/PhotoGallery";
+import { YouTubeEmbed } from "@/components/YouTubeEmbed";
 import { ShareBar } from "@/components/ShareBar";
 import { AmenityList } from "@/components/AmenityList";
 import { ReviewSection } from "@/components/ReviewSection";
@@ -29,6 +31,7 @@ const getVenue = cache((slug: string) => {
     where: { slug },
     include: {
       _count: { select: { follows: true } },
+      photos: { orderBy: { createdAt: "desc" }, take: 60 },
       events: {
         where: { status: "PUBLISHED", startsAt: { gte: startOfToday } },
         orderBy: { startsAt: "asc" },
@@ -114,6 +117,14 @@ export default async function VenueDetail({
     : null;
   const isOwner = session?.sub === venue.ownerId;
   const follows = await getFollowedProfiles(venue.ownerId);
+  const galleryPhotos = venue.photos.map((p) => ({
+    id: p.id,
+    url: p.url,
+    caption: p.caption,
+    uploaderId: p.uploaderId,
+    uploaderName: venue.name,
+    avatarColor: "#00BCD4",
+  }));
 
   const venueLd = {
     "@context": "https://schema.org",
@@ -286,6 +297,20 @@ export default async function VenueDetail({
               ))}
             </div>
           )}
+
+          <YouTubeEmbed url={venue.youtubeUrl} />
+
+          <PhotoGallery
+            title="Gallery"
+            photos={galleryPhotos}
+            venueId={venue.id}
+            canAdd={isOwner}
+            currentUserId={session?.sub ?? null}
+            isAdmin={session?.role === "ADMIN"}
+            showUploader={false}
+            emptyText={isOwner ? "Showcase your venue — add photos below." : "No photos yet."}
+            addPrompt="Add a photo to your gallery"
+          />
 
           <ProfileFollowing name={venue.name} clubs={follows.clubs} venues={follows.venues} isOwner={isOwner} />
 

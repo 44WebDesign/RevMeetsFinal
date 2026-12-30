@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { PhotoGallery } from "@/components/PhotoGallery";
+import { YouTubeEmbed } from "@/components/YouTubeEmbed";
 import { JsonLd } from "@/components/JsonLd";
 import { initials } from "@/lib/utils";
 import { absoluteUrl } from "@/lib/site";
@@ -18,7 +19,7 @@ const getMember = cache((id: string) =>
       club: { select: { name: true, slug: true } },
       venue: { select: { name: true, slug: true } },
       photos: {
-        where: { eventId: null },
+        where: { eventId: null, clubId: null, venueId: null },
         orderBy: { createdAt: "desc" },
         take: 60,
       },
@@ -138,6 +139,8 @@ export default async function MemberProfile({
               {member.bio}
             </p>
           )}
+
+          <YouTubeEmbed url={member.youtubeUrl} />
 
           <PhotoGallery
             title="Build Gallery"

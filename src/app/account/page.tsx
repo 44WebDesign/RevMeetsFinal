@@ -34,6 +34,7 @@ export default async function AccountPage() {
             homeCity: user.homeCity ?? "",
             homeLat: user.homeLat ?? null,
             homeLng: user.homeLng ?? null,
+            youtubeUrl: user.youtubeUrl ?? "",
             digestOptIn: user.digestOptIn,
             id: user.id,
           }}

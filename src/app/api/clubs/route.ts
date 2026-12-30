@@ -26,6 +26,7 @@ export const PATCH = handle(async (req: Request) => {
       imageUrl: data.imageUrl || null,
       website: data.website || null,
       categories: data.categories || "",
+      youtubeUrl: data.youtubeUrl || null,
     },
   });
   return ok({ id: club.id, slug: club.slug });

@@ -24,6 +24,7 @@ export const PATCH = handle(async (req: Request) => {
       ...(data.homeCity !== undefined ? { homeCity: data.homeCity } : {}),
       ...(data.homeLat !== undefined ? { homeLat: data.homeLat } : {}),
       ...(data.homeLng !== undefined ? { homeLng: data.homeLng } : {}),
+      ...(data.youtubeUrl !== undefined ? { youtubeUrl: data.youtubeUrl || null } : {}),
       ...(data.digestOptIn !== undefined ? { digestOptIn: data.digestOptIn } : {}),
     },
   });

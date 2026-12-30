@@ -1,5 +1,15 @@
 import { z } from "zod";
 import { EVENT_TYPES } from "./enums";
+import { isValidYoutube } from "./youtube";
+
+// Optional YouTube link field shared by member / club / venue profiles. Accepts
+// an empty value or any recognisable YouTube URL (watch, youtu.be, shorts…).
+const youtubeField = z
+  .string()
+  .max(300)
+  .optional()
+  .nullable()
+  .refine((v) => isValidYoutube(v), "Enter a valid YouTube link");
 
 export const registerSchema = z
   .object({
@@ -42,6 +52,7 @@ export const profileSchema = z.object({
   homeCity: z.string().max(80).optional().nullable(),
   homeLat: z.coerce.number().min(-90).max(90).optional().nullable(),
   homeLng: z.coerce.number().min(-180).max(180).optional().nullable(),
+  youtubeUrl: youtubeField,
   digestOptIn: z.boolean().optional(),
 });
 
@@ -80,6 +91,7 @@ export const clubSchema = z.object({
   imageUrl: z.string().url().optional().or(z.literal("")).nullable(),
   website: z.string().url().optional().or(z.literal("")).nullable(),
   categories: z.string().max(200).optional().nullable(),
+  youtubeUrl: youtubeField,
 });
 
 export const venueSchema = z.object({
@@ -95,6 +107,7 @@ export const venueSchema = z.object({
   capacity: z.coerce.number().int().positive().optional().nullable(),
   amenities: z.string().max(300).optional().nullable(),
   categories: z.string().max(200).optional().nullable(),
+  youtubeUrl: youtubeField,
 });
 
 export const reportSchema = z.object({

@@ -2,6 +2,15 @@ import { prisma } from "./prisma";
 import { uniqueSlug } from "./utils";
 import type { Role } from "./enums";
 
+// Placeholder values a freshly-bootstrapped club/venue starts with. The
+// profile-completion checklist treats these as "not done yet" so the member is
+// nudged to replace them with real content.
+export const CLUB_PLACEHOLDER_DESCRIPTION =
+  "Tell the community about your club and the events you run.";
+export const VENUE_PLACEHOLDER_DESCRIPTION =
+  "Describe your venue and why it's great for car meets and events.";
+export const PLACEHOLDER_LOCATION = "United Kingdom";
+
 // Create the empty Club or Venue profile that hosts/venues start with, so they
 // have something to edit immediately after signing up (email or Google).
 export async function bootstrapProfileForRole(
@@ -19,8 +28,8 @@ export async function bootstrapProfileForRole(
         // display name — use it directly for the club profile.
         name,
         slug: uniqueSlug(name),
-        description: "Tell the community about your club and the events you run.",
-        location: "United Kingdom",
+        description: CLUB_PLACEHOLDER_DESCRIPTION,
+        location: PLACEHOLDER_LOCATION,
       },
     });
   } else if (role === "VENUE") {
@@ -31,9 +40,9 @@ export async function bootstrapProfileForRole(
         ownerId: userId,
         name,
         slug: uniqueSlug(name),
-        description: "Describe your venue and why it's great for car meets and events.",
+        description: VENUE_PLACEHOLDER_DESCRIPTION,
         address: "",
-        city: "United Kingdom",
+        city: PLACEHOLDER_LOCATION,
         lat: 52.5,
         lng: -1.9,
       },

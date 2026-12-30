@@ -44,6 +44,7 @@ export default async function ClubProfilePage({
             imageUrl: user.club.imageUrl ?? "",
             website: user.club.website ?? "",
             categories: user.club.categories ?? "",
+            youtubeUrl: user.club.youtubeUrl ?? "",
           }}
         />
       </div>

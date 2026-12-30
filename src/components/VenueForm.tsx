@@ -19,6 +19,7 @@ export type VenueFormValues = {
   capacity: string;
   amenities: string;
   categories: string;
+  youtubeUrl: string;
   lat: number;
   lng: number;
 };
@@ -51,6 +52,7 @@ export function VenueForm({ initial }: { initial: VenueFormValues }) {
         capacity: v.capacity ? Number(v.capacity) : null,
         amenities: v.amenities || null,
         categories: v.categories || null,
+        youtubeUrl: v.youtubeUrl || null,
         lat: v.lat,
         lng: v.lng,
       }),
@@ -130,6 +132,13 @@ export function VenueForm({ initial }: { initial: VenueFormValues }) {
       <div>
         <label className="field-label">Website (optional)</label>
         <input className="field-input" value={v.website} onChange={(e) => set("website", e.target.value)} placeholder="https://…" />
+      </div>
+      <div>
+        <label className="field-label">YouTube video (optional)</label>
+        <input className="field-input" value={v.youtubeUrl} onChange={(e) => set("youtubeUrl", e.target.value)} placeholder="https://youtube.com/watch?v=…" />
+        <p style={{ fontSize: ".72rem", color: "var(--mut)", marginTop: ".35rem" }}>
+          Paste a YouTube link to feature a video on your public venue page.
+        </p>
       </div>
 
       <div>

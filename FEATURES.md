@@ -46,7 +46,7 @@
 - ✅ Clear error when a Google-only account tries password login
 - ✅ Login/register pages redirect back to where the user was (`?next=`)
 - ✅ **Password reset** — "Forgot password?" flow with an emailed, 1-hour, single-use signed link (stateless; invalidated once the password changes); logs in automatically after reset
-- ✅ **Account settings** (`/account`) — edit display name, bio, avatar colour, **garage** (car make/model/year) and **home location + weekly-digest opt-in**; change password (Google-only accounts can set one to also log in by email); link to your public member profile
+- ✅ **Account settings** (`/account`) — edit display name, bio, avatar colour, **garage** (car make/model/year), an optional **YouTube video** link and **home location + weekly-digest opt-in**; change password (Google-only accounts can set one to also log in by email); link to your public member profile
 - ✅ **Google Places address autocomplete** — a reusable `AddressAutocomplete` component on every location field (account home town, event **city** and **address/meeting point**, venue address, club location). As you type it suggests UK places and, on selection, captures the exact **latitude/longitude** (plus city/region/postcode), so the "events near you" matching is precise distance-based rather than a loose text match. Built on the **Places API (New)** (`AutocompleteSuggestion` + `AutocompleteSessionToken`) with a custom dark dropdown, so a session token bundles the keystroke queries + closing lookup into **one billed session**; UK-restricted. Shares the existing `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` (needs **Places API (New)** enabled); with no key the fields degrade gracefully to plain text inputs
 - ✅ **Self-service account deletion** (GDPR right to erasure) — a "Danger zone" in account settings deletes your account and all your content (cascade), with a type-to-confirm step; also linked from the Privacy Policy
 - ✅ **Email verification (soft)** — on sign-up a combined **welcome + "confirm your email"** message is sent (7-day signed link → `/api/auth/verify`). Unverified logged-in users see a dismissable top banner with a **one-click resend** (`/api/auth/resend-verification`, rate-limited 3/15 min). Verification is a nudge, never a gate — no action is blocked — so existing and demo accounts are never locked out. **Google sign-ins are trusted as verified automatically.** Stored in `User.emailVerified` (nullable `DateTime`); degrades gracefully when Resend isn't configured. Account settings also shows a **verify-status row** (verified ✓ / not confirmed, with a one-click resend) so the control is always findable
@@ -101,6 +101,8 @@
 - ✅ **Follow / unfollow** clubs (one tap, live counts)
 - ✅ **Clubs & venues follow each other** — a club or venue account can follow other clubs/venues (via the same Follow button), and the clubs/venues a profile follows are listed in a "Following" section on its public page (`ProfileFollowing`); the owner sees a prompt to follow others when empty
 - ✅ Club's **upcoming** events listed on its profile (past events excluded), with breadcrumbs + `BreadcrumbList` JSON-LD
+- ✅ **Photo gallery** — owners upload photos (file → Vercel Blob, or URL) shown in a grid with lightbox on the public club page
+- ✅ **YouTube video** — owners paste a YouTube link (edit form) to feature a video on the club page (responsive, privacy-friendly `youtube-nocookie` embed)
 - ✅ Owners edit their club from the dashboard
 - ✅ **Paid featured placement** — owners can promote their club (Stripe); featured clubs sort first in the directory, get a gold badge, and can appear in the homepage Spotlight
 - ✅ **Verified badge** — admin-granted trust mark (a real check, never sold as a label) shown on cards and the club page
@@ -112,6 +114,8 @@
 - ✅ Venue directory (`/venues`) with search and **instant amenity filtering** (icon chips, URL-shareable)
 - ✅ **Follow / unfollow** venues
 - ✅ **Upcoming** events held at a venue listed on its profile (past events excluded), with breadcrumbs + `BreadcrumbList` JSON-LD
+- ✅ **Photo gallery** — owners upload photos shown in a grid with lightbox on the public venue page
+- ✅ **YouTube video** — owners paste a YouTube link (edit form) to feature a video on the venue page (`youtube-nocookie` embed)
 - ✅ Venue accounts' events default to their own venue location
 - ✅ Owners edit their venue (including click-to-pin location) from the dashboard
 - ✅ **Paid featured placement** — owners can promote their venue (Stripe); featured venues sort first in the directory, get a gold badge, and can appear in the homepage Spotlight
@@ -193,7 +197,7 @@
 ## 13. Dashboards
 
 - ✅ Role-aware dashboard: hosts/venues see event stats (events, registrations, published/drafts) and manage their events; enthusiasts see events they're attending and who they follow
-- ✅ **Profile-completion nudge** — an endowed-progress card on the dashboard showing how complete your profile is (bio, garage, home location, build photo), the next step to take, and a dismissible checklist
+- ✅ **Profile-completion nudge** — an endowed-progress card on the dashboard, **with steps tailored to the account type**: enthusiasts complete a bio / garage / home location / build photo; clubs complete their club page (description, location, categories, logo, gallery photo); venues complete their venue page (description, address, amenities, photo, gallery photo). Each step links to the right editor, with the next step as a CTA and a dismissible checklist
 - ✅ Quick links to edit club/venue profile and view public pages
 - ✅ **Organiser analytics** (`/dashboard/analytics`, hosts & venues) — headline stats (events, registrations, saves, event photos, average rating across their events + club/venue), a **registrations-over-time** area chart (last 12 weeks), and **top events** + **registrations-by-type** bar charts; rendered as dependency-free inline-SVG charts
 
@@ -211,7 +215,7 @@
 
 ## 15. Member Profiles & Build Sharing
 
-- ✅ **Public member profiles** (`/members/<id>`) — avatar, name, bio, garage (car make/model/year) and a build photo gallery; links to the member's club/venue; indexed with `Person` structured data
+- ✅ **Public member profiles** (`/members/<id>`) — avatar, name, bio, garage (car make/model/year), an optional **YouTube build video**, and a build photo gallery; links to the member's club/venue; indexed with `Person` structured data
 - ✅ **"Garage"** — members add their car (make, model, year) in account settings; surfaced on their profile
 - ✅ **Build photo gallery** — members upload photos of their build (file upload or URL, captions, lightbox view); owners/admins can delete
 - ✅ Reuses the shared `PhotoGallery` component with the event photo wall
@@ -224,6 +228,7 @@
 
 | Date | Commit | Change |
 | --- | --- | --- |
+| 2026-12-30 | `4af7c68` | **Per-type profiles, photo galleries & YouTube videos:** the dashboard "complete your profile" checklist now shows **steps tailored to the account type** (enthusiast / club / venue), each linking to the right editor. Added a **photo gallery for clubs and venues** (owner-only upload via the shared `PhotoGallery`/Vercel Blob, shown with a lightbox on the public page; `Photo` extended with `clubId`/`venueId`). Added an optional **YouTube video** on member, club and venue profiles — set via a link field on the account/club/venue edit forms, rendered as a responsive `youtube-nocookie` embed (`src/lib/youtube.ts` + `YouTubeEmbed`). Schema additions are additive/`db push`-safe; new `youtube.ts` + updated `profileCompletion.ts` unit tests pass |
 | 2026-12-29 | `49de73f` | **Club save redirect + professional email redesign:** saving a club profile now redirects to `/clubs/<slug>?saved=1` with a confirmation banner (matching venues); and every transactional email was redesigned — table-based layout for reliable cross-client rendering, a modern system-font stack (via a `<style>` block), cleaner hierarchy/spacing, a bulletproof CTA button, and a refined header/footer |
 | 2026-12-28 | `b20dadd` | **Venue save → redirect to the public page with a banner:** saving a venue profile now redirects to `/venues/<slug>?saved=1` and shows a "Your venue profile has been saved" banner at the top, instead of an inline confirmation on the edit form |
 | 2026-12-28 | `7409e55` | **Event venue picker → searchable + auto-fills address:** replaced the venue `<select>` on the event form with a **type-to-filter combobox** (shows the chosen venue as a chip with "Change"), so it stays usable with many venues; and selecting a venue now **populates the event's address, city and map location** (plus amenities) from the venue's details, all still editable |

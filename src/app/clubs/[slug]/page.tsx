@@ -7,6 +7,8 @@ import { getSession } from "@/lib/auth";
 import { EventCard } from "@/components/EventCard";
 import { FollowButton } from "@/components/FollowButton";
 import { ProfileFollowing } from "@/components/ProfileFollowing";
+import { PhotoGallery } from "@/components/PhotoGallery";
+import { YouTubeEmbed } from "@/components/YouTubeEmbed";
 import { ShareBar } from "@/components/ShareBar";
 import { ReviewSection } from "@/components/ReviewSection";
 import { CalendarSubscribe } from "@/components/CalendarSubscribe";
@@ -25,6 +27,7 @@ const getClub = cache((slug: string) => {
     where: { slug },
     include: {
       _count: { select: { follows: true } },
+      photos: { orderBy: { createdAt: "desc" }, take: 60 },
       events: {
         where: { status: "PUBLISHED", startsAt: { gte: startOfToday } },
         orderBy: { startsAt: "asc" },
@@ -110,6 +113,14 @@ export default async function ClubDetail({
     : null;
   const isOwner = session?.sub === club.ownerId;
   const follows = await getFollowedProfiles(club.ownerId);
+  const galleryPhotos = club.photos.map((p) => ({
+    id: p.id,
+    url: p.url,
+    caption: p.caption,
+    uploaderId: p.uploaderId,
+    uploaderName: club.name,
+    avatarColor: "#FF5F1F",
+  }));
 
   const clubLd = {
     "@context": "https://schema.org",
@@ -209,6 +220,8 @@ export default async function ClubDetail({
             {club.description}
           </p>
 
+          <YouTubeEmbed url={club.youtubeUrl} />
+
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: ".75rem", margin: "2.5rem 0 1.25rem" }}>
             <h2 className="hd" style={{ fontSize: "1.75rem" }}>
               Upcoming Events ({club.events.length})
@@ -243,6 +256,18 @@ export default async function ClubDetail({
               ))}
             </div>
           )}
+
+          <PhotoGallery
+            title="Gallery"
+            photos={galleryPhotos}
+            clubId={club.id}
+            canAdd={isOwner}
+            currentUserId={session?.sub ?? null}
+            isAdmin={session?.role === "ADMIN"}
+            showUploader={false}
+            emptyText={isOwner ? "Showcase your club — add photos below." : "No photos yet."}
+            addPrompt="Add a photo to your gallery"
+          />
 
           <ProfileFollowing name={club.name} clubs={follows.clubs} venues={follows.venues} isOwner={isOwner} />
 

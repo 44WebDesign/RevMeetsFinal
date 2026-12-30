@@ -47,6 +47,7 @@ export default async function VenueProfilePage({
             capacity: user.venue.capacity ? String(user.venue.capacity) : "",
             amenities: user.venue.amenities ?? "",
             categories: user.venue.categories ?? "",
+            youtubeUrl: user.venue.youtubeUrl ?? "",
             lat: user.venue.lat,
             lng: user.venue.lng,
           }}

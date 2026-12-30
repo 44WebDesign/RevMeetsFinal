@@ -14,6 +14,7 @@ export type ClubFormValues = {
   imageUrl: string;
   website: string;
   categories: string;
+  youtubeUrl: string;
 };
 
 export function ClubForm({ initial }: { initial: ClubFormValues }) {
@@ -54,6 +55,7 @@ export function ClubForm({ initial }: { initial: ClubFormValues }) {
         imageUrl: v.imageUrl || null,
         website: v.website || null,
         categories: v.categories || null,
+        youtubeUrl: v.youtubeUrl || null,
       }),
     });
     const data = await res.json().catch(() => ({}));
@@ -138,6 +140,13 @@ export function ClubForm({ initial }: { initial: ClubFormValues }) {
       <div>
         <label className="field-label">Website (optional)</label>
         <input className="field-input" value={v.website} onChange={(e) => set("website", e.target.value)} placeholder="https://…" />
+      </div>
+      <div>
+        <label className="field-label">YouTube video (optional)</label>
+        <input className="field-input" value={v.youtubeUrl} onChange={(e) => set("youtubeUrl", e.target.value)} placeholder="https://youtube.com/watch?v=…" />
+        <p style={{ fontSize: ".72rem", color: "var(--mut)", marginTop: ".35rem" }}>
+          Paste a YouTube link to feature a video on your public club page.
+        </p>
       </div>
 
       {error && (

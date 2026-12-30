@@ -7,14 +7,44 @@ import { notify } from "@/lib/notifications";
 const photoSchema = z.object({
   url: z.string().url("A valid image URL is required"),
   caption: z.string().max(200).optional().nullable(),
-  // Omit for a build-gallery photo; set to attach a photo to an event.
+  // At most one target. Omit all three for the caller's build gallery; set one
+  // to attach the photo to an event / club gallery / venue gallery.
   eventId: z.string().optional().nullable(),
+  clubId: z.string().optional().nullable(),
+  venueId: z.string().optional().nullable(),
 });
 
-// Add a photo to the caller's build gallery, or to an event they attended.
+// Add a photo to the caller's build gallery, an event they attended, or a club
+// / venue gallery they own.
 export const POST = handle(async (req: Request) => {
   const user = await requireUser();
   const data = photoSchema.parse(await req.json());
+
+  // Club gallery — owner (or admin) only.
+  if (data.clubId) {
+    const club = await prisma.club.findUnique({ where: { id: data.clubId } });
+    if (!club) return fail("Club not found", 404);
+    if (club.ownerId !== user.id && user.role !== "ADMIN") {
+      return fail("Only the club owner can add gallery photos", 403);
+    }
+    const photo = await prisma.photo.create({
+      data: { uploaderId: user.id, clubId: club.id, url: data.url, caption: data.caption || null },
+    });
+    return ok({ id: photo.id }, 201);
+  }
+
+  // Venue gallery — owner (or admin) only.
+  if (data.venueId) {
+    const venue = await prisma.venue.findUnique({ where: { id: data.venueId } });
+    if (!venue) return fail("Venue not found", 404);
+    if (venue.ownerId !== user.id && user.role !== "ADMIN") {
+      return fail("Only the venue owner can add gallery photos", 403);
+    }
+    const photo = await prisma.photo.create({
+      data: { uploaderId: user.id, venueId: venue.id, url: data.url, caption: data.caption || null },
+    });
+    return ok({ id: photo.id }, 201);
+  }
 
   if (data.eventId) {
     const event = await prisma.event.findUnique({ where: { id: data.eventId } });

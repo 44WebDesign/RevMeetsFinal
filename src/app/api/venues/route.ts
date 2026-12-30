@@ -35,6 +35,7 @@ export const PATCH = handle(async (req: Request) => {
       capacity: data.capacity || null,
       amenities: data.amenities || "",
       categories: data.categories || "",
+      youtubeUrl: data.youtubeUrl || null,
     },
   });
   return ok({ id: venue.id, slug: venue.slug });

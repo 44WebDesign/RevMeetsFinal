@@ -23,6 +23,7 @@ export function AccountForm({
     homeCity: string;
     homeLat: number | null;
     homeLng: number | null;
+    youtubeUrl: string;
     digestOptIn: boolean;
     id: string;
   };
@@ -37,6 +38,7 @@ export function AccountForm({
   const [homeCity, setHomeCity] = useState(initial.homeCity);
   const [homeLat, setHomeLat] = useState<number | null>(initial.homeLat);
   const [homeLng, setHomeLng] = useState<number | null>(initial.homeLng);
+  const [youtubeUrl, setYoutubeUrl] = useState(initial.youtubeUrl);
   const [digestOptIn, setDigestOptIn] = useState(initial.digestOptIn);
   const [profileMsg, setProfileMsg] = useState<string | null>(null);
   const [profileErr, setProfileErr] = useState<string | null>(null);
@@ -66,6 +68,7 @@ export function AccountForm({
         homeCity: homeCity || null,
         homeLat,
         homeLng,
+        youtubeUrl: youtubeUrl || null,
         digestOptIn,
       }),
     });
@@ -154,6 +157,18 @@ export function AccountForm({
               <label className="field-label">Year</label>
               <input className="field-input" value={carYear} onChange={(e) => setCarYear(e.target.value.replace(/[^\d]/g, ""))} placeholder="1999" inputMode="numeric" maxLength={4} />
             </div>
+          </div>
+          <div style={{ marginTop: "1rem" }}>
+            <label className="field-label">YouTube video (optional)</label>
+            <input
+              className="field-input"
+              value={youtubeUrl}
+              onChange={(e) => setYoutubeUrl(e.target.value)}
+              placeholder="https://youtube.com/watch?v=…"
+            />
+            <p style={{ fontSize: ".78rem", color: "var(--mut)", marginTop: ".35rem" }}>
+              Paste a YouTube link to feature a build video on your profile.
+            </p>
           </div>
           <p style={{ fontSize: ".8rem", marginTop: ".75rem" }}>
             <Link href={`/members/${initial.id}`} style={{ color: "var(--or)", textDecoration: "none" }}>

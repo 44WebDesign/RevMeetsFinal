@@ -19,18 +19,49 @@ export default async function DashboardPage() {
   const isHost = user.role === "ORGANISER" || user.role === "ADMIN";
   const isVenue = user.role === "VENUE";
 
-  const hasBuildPhoto =
-    (await prisma.photo.count({ where: { uploaderId: user.id, eventId: null } })) > 0;
-  const completion = computeProfileCompletion({
-    id: user.id,
-    name: user.name,
-    bio: user.bio,
-    carMake: user.carMake,
-    carModel: user.carModel,
-    homeLat: user.homeLat,
-    homeLng: user.homeLng,
-    hasBuildPhoto,
-  });
+  // Profile-completion checklist, tailored to the account type.
+  let completion;
+  if (user.club) {
+    const hasGalleryPhoto = (await prisma.photo.count({ where: { clubId: user.club.id } })) > 0;
+    completion = computeProfileCompletion({
+      kind: "club",
+      slug: user.club.slug,
+      name: user.club.name,
+      description: user.club.description,
+      location: user.club.location,
+      categories: user.club.categories,
+      imageUrl: user.club.imageUrl,
+      hasGalleryPhoto,
+    });
+  } else if (user.venue) {
+    const hasGalleryPhoto = (await prisma.photo.count({ where: { venueId: user.venue.id } })) > 0;
+    completion = computeProfileCompletion({
+      kind: "venue",
+      slug: user.venue.slug,
+      name: user.venue.name,
+      description: user.venue.description,
+      address: user.venue.address,
+      amenities: user.venue.amenities,
+      imageUrl: user.venue.imageUrl,
+      hasGalleryPhoto,
+    });
+  } else {
+    const hasBuildPhoto =
+      (await prisma.photo.count({
+        where: { uploaderId: user.id, eventId: null, clubId: null, venueId: null },
+      })) > 0;
+    completion = computeProfileCompletion({
+      kind: "enthusiast",
+      id: user.id,
+      name: user.name,
+      bio: user.bio,
+      carMake: user.carMake,
+      carModel: user.carModel,
+      homeLat: user.homeLat,
+      homeLng: user.homeLng,
+      hasBuildPhoto,
+    });
+  }
 
   return (
     <section className="section home-sec" style={{ background: "var(--bg)" }}>
