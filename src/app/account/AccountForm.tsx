@@ -129,7 +129,7 @@ export function AccountForm({
         </div>
         <div>
           <label className="field-label">Display name</label>
-          <input className="field-input" value={name} onChange={(e) => setName(e.target.value)} required />
+          <input className="field-input" aria-label="Display name" value={name} onChange={(e) => setName(e.target.value)} required />
         </div>
         <div>
           <label className="field-label">Bio (optional)</label>
@@ -246,12 +246,12 @@ export function AccountForm({
         {initial.hasPassword && (
           <div>
             <label className="field-label">Current password</label>
-            <input type="password" className="field-input" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
+            <input type="password" className="field-input" aria-label="Current password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
           </div>
         )}
         <div>
           <label className="field-label">New password</label>
-          <input type="password" className="field-input" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required placeholder="At least 8 characters" />
+          <input type="password" className="field-input" aria-label="New password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required placeholder="At least 8 characters" />
         </div>
         {pwErr && <Msg color="#ff6b5e">{pwErr}</Msg>}
         {pwMsg && <Msg color="#7fd884"><i className="fas fa-check" /> {pwMsg}</Msg>}

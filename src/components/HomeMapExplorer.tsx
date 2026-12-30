@@ -189,6 +189,7 @@ export function HomeMapExplorer({ events }: { events: ExplorerEvent[] }) {
                 <label className="field-label">From</label>
                 <input
                   type="date"
+                  aria-label="Date from"
                   className="field-input"
                   style={{ minWidth: 0, fontSize: ".8rem", padding: ".55rem .5rem" }}
                   value={from}
@@ -199,6 +200,7 @@ export function HomeMapExplorer({ events }: { events: ExplorerEvent[] }) {
                 <label className="field-label">To</label>
                 <input
                   type="date"
+                  aria-label="Date to"
                   className="field-input"
                   style={{ minWidth: 0, fontSize: ".8rem", padding: ".55rem .5rem" }}
                   value={to}

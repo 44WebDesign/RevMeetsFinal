@@ -299,11 +299,11 @@ export function EventsExplorer({
             </div>
             <div style={{ flex: "0 1 140px", minWidth: 0 }}>
               <label className="field-label">From</label>
-              <input type="date" className="field-input" style={{ minWidth: 0, fontSize: ".8rem", padding: ".55rem .5rem" }} value={from} onChange={(e) => { setFrom(e.target.value); setQuick(null); }} />
+              <input type="date" aria-label="Date from" className="field-input" style={{ minWidth: 0, fontSize: ".8rem", padding: ".55rem .5rem" }} value={from} onChange={(e) => { setFrom(e.target.value); setQuick(null); }} />
             </div>
             <div style={{ flex: "0 1 140px", minWidth: 0 }}>
               <label className="field-label">To</label>
-              <input type="date" className="field-input" style={{ minWidth: 0, fontSize: ".8rem", padding: ".55rem .5rem" }} value={to} onChange={(e) => { setTo(e.target.value); setQuick(null); }} />
+              <input type="date" aria-label="Date to" className="field-input" style={{ minWidth: 0, fontSize: ".8rem", padding: ".55rem .5rem" }} value={to} onChange={(e) => { setTo(e.target.value); setQuick(null); }} />
             </div>
             <div style={{ flex: "0 0 auto" }}>
               <label className="field-label">Near me</label>

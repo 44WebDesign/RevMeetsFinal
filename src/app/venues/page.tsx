@@ -31,9 +31,9 @@ export default async function VenuesPage({
         </p>
 
         <form method="get" style={{ display: "flex", gap: ".5rem", maxWidth: 480, marginBottom: "1.25rem" }}>
-          <input name="q" defaultValue={q} className="field-input" placeholder="Search venues by name or city..." />
+          <input name="q" defaultValue={q} className="field-input" placeholder="Search venues by name or city..." aria-label="Search venues" />
           {amenities && <input type="hidden" name="amenities" value={amenities} />}
-          <button className="btn-or" style={{ padding: "0 1.25rem" }}>
+          <button className="btn-or" style={{ padding: "0 1.25rem" }} aria-label="Search">
             <i className="fas fa-search" />
           </button>
         </form>

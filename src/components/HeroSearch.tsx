@@ -47,6 +47,7 @@ export function HeroSearch() {
           <input
             className="field-input"
             placeholder="City, area..."
+            aria-label="Location"
             value={location}
             onChange={(e) => setLocation(e.target.value)}
           />
@@ -58,6 +59,7 @@ export function HeroSearch() {
           <input
             type="date"
             className="field-input"
+            aria-label="Date from"
             value={from}
             onChange={(e) => setFrom(e.target.value)}
           />
@@ -66,7 +68,7 @@ export function HeroSearch() {
           <label className="field-label">
             <i className="fas fa-car" /> Event Type
           </label>
-          <select className="field-select" value={type} onChange={(e) => setType(e.target.value)}>
+          <select className="field-select" aria-label="Event type" value={type} onChange={(e) => setType(e.target.value)}>
             <option value="">All Events</option>
             {EVENT_TYPES.map((t) => (
               <option key={t} value={t}>

@@ -28,8 +28,8 @@ export default async function ClubsPage({
         </p>
 
         <form method="get" style={{ display: "flex", gap: ".5rem", maxWidth: 480, marginBottom: "2rem" }}>
-          <input name="q" defaultValue={q} className="field-input" placeholder="Search clubs by name or area..." />
-          <button className="btn-or" style={{ padding: "0 1.25rem" }}>
+          <input name="q" defaultValue={q} className="field-input" placeholder="Search clubs by name or area..." aria-label="Search clubs" />
+          <button className="btn-or" style={{ padding: "0 1.25rem" }} aria-label="Search">
             <i className="fas fa-search" />
           </button>
         </form>

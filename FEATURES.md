@@ -210,8 +210,9 @@
 - ✅ Seed endpoint `&mode=amenities` — safe backfill of amenity data onto demo rows for databases seeded before the amenity catalog (never touches real users' selections)
 - ✅ REST API under `/api/*` with shared error handling (Zod → 422, auth → 401/403)
 - ✅ `.env.example` documenting every variable; all integrations optional and gracefully degrading
-- ✅ **Automated tests** — Vitest unit suite for pure logic (`npm test`: slugs, distance, amenities, enums, Zod schemas, `.ics` builder, digest ranking) and a Postgres-backed integration suite (`npm run test:integration`)
+- ✅ **Automated tests** — Vitest unit suite for pure logic (`npm test`: slugs, distance, amenities, enums, Zod schemas, `.ics` builder, digest ranking, YouTube parsing, profile completion) and a Postgres-backed integration suite (`npm run test:integration`: reviews, photo moderation, digest fields, promotions, club/venue galleries, profile bootstrap)
 - ✅ **GitHub Actions CI** (`.github/workflows/ci.yml`) — on every push/PR: unit tests + `tsc` + `next build`, plus a Postgres 16 service job running the integration tests
+- ✅ **Accessibility** — form controls have accessible names (labels or `aria-label`), including icon-only search buttons and search/filter inputs; verified with an automated axe audit across key pages (no critical violations)
 
 ## 15. Member Profiles & Build Sharing
 
@@ -228,6 +229,7 @@
 
 | Date | Commit | Change |
 | --- | --- | --- |
+| 2026-12-30 | `be11139` | **QA sweep — accessibility fixes + gallery tests:** fixed accessibility issues found by an automated audit (axe) — added accessible names to icon-only search buttons and search/filter date, select and text inputs (home hero, home map, events explorer, clubs/venues search), the contact form and the account name/password fields; fixed an invalid `height="auto"` SVG attribute on the analytics chart. Added DB-backed integration tests for club/venue photo galleries (bucket separation, cascade delete) and profile bootstrap. Full suite green: 96 unit + 10 integration tests, `tsc` + `build` clean |
 | 2026-12-30 | `1942047` | **Obvious "View My Public Page" link on the dashboard:** every account type now gets a prominent button to view their own public page — enthusiasts to their member profile (`/members/<id>`, previously missing), clubs/venues to their public page (promoted from a ghost link) |
 | 2026-12-30 | `4af7c68` | **Per-type profiles, photo galleries & YouTube videos:** the dashboard "complete your profile" checklist now shows **steps tailored to the account type** (enthusiast / club / venue), each linking to the right editor. Added a **photo gallery for clubs and venues** (owner-only upload via the shared `PhotoGallery`/Vercel Blob, shown with a lightbox on the public page; `Photo` extended with `clubId`/`venueId`). Added an optional **YouTube video** on member, club and venue profiles — set via a link field on the account/club/venue edit forms, rendered as a responsive `youtube-nocookie` embed (`src/lib/youtube.ts` + `YouTubeEmbed`). Schema additions are additive/`db push`-safe; new `youtube.ts` + updated `profileCompletion.ts` unit tests pass |
 | 2026-12-29 | `49de73f` | **Club save redirect + professional email redesign:** saving a club profile now redirects to `/clubs/<slug>?saved=1` with a confirmation banner (matching venues); and every transactional email was redesigned — table-based layout for reliable cross-client rendering, a modern system-font stack (via a `<style>` block), cleaner hierarchy/spacing, a bulletproof CTA button, and a refined header/footer |

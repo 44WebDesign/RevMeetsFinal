@@ -40,10 +40,9 @@ export function AreaChart({
     <svg
       viewBox={`0 0 ${W} ${H}`}
       width="100%"
-      height="auto"
       role="img"
       aria-label={`Time series chart, ${total} total`}
-      style={{ display: "block" }}
+      style={{ display: "block", width: "100%", height: "auto" }}
     >
       {/* horizontal gridlines */}
       {[0, 0.5, 1].map((f) => (

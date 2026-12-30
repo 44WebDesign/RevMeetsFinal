@@ -50,15 +50,15 @@ export function ContactForm({ defaultEmail = "", defaultMessage = "" }: { defaul
     <form onSubmit={submit} className="card-surface" style={{ padding: "1.5rem", display: "flex", flexDirection: "column", gap: "1rem" }}>
       <div>
         <label className="field-label">Your name</label>
-        <input className="field-input" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} />
+        <input className="field-input" aria-label="Your name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} />
       </div>
       <div>
         <label className="field-label">Your email</label>
-        <input type="email" className="field-input" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={200} />
+        <input type="email" className="field-input" aria-label="Your email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={200} />
       </div>
       <div>
         <label className="field-label">Message</label>
-        <textarea className="field-textarea" rows={6} value={message} onChange={(e) => setMessage(e.target.value)} required maxLength={4000} />
+        <textarea className="field-textarea" aria-label="Message" rows={6} value={message} onChange={(e) => setMessage(e.target.value)} required maxLength={4000} />
       </div>
       {/* Honeypot: hidden from users, catches bots */}
       <input
