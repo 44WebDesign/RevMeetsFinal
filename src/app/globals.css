@@ -8,6 +8,11 @@
   /* --font-bebas / --font-inter are injected by next/font (see layout.tsx). */
   --or: #ff5f1f;
   --ord: #e04e10;
+  /* Solid orange buttons use a slightly deeper shade so white button text meets
+     the WCAG AA contrast ratio (4.5:1); --or stays the vibrant accent elsewhere.
+     --or-btn = 4.62:1, --or-btn-h (hover) = 5.20:1 against white. */
+  --or-btn: #d2430a;
+  --or-btn-h: #c43e00;
   --bg: #080808;
   /* A touch lighter + a hint cooler than --bg so alternating sections read as
      distinct chapters, while staying darker than --card so cards still lift. */
@@ -89,7 +94,7 @@ body {
   border-color: #444;
 }
 .btn-or {
-  background: var(--or);
+  background: var(--or-btn);
   color: #fff;
   border: none;
   padding: 0.45rem 1.1rem;
@@ -102,10 +107,10 @@ body {
   display: inline-block;
 }
 .btn-or:hover {
-  background: var(--ord);
+  background: var(--or-btn-h);
 }
 .btn-or-lg {
-  background: var(--or);
+  background: var(--or-btn);
   color: #fff;
   border: none;
   padding: 0.875rem 2.5rem;
@@ -119,7 +124,7 @@ body {
   display: inline-block;
 }
 .btn-or-lg:hover {
-  background: var(--ord);
+  background: var(--or-btn-h);
   transform: translateY(-1px);
 }
 .btn-or-lg:disabled {
