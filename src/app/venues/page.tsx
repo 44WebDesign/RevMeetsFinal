@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { VenueResults } from "@/components/VenueResults";
 import { VenueAmenityFilter } from "@/components/VenueAmenityFilter";
 import { EmptyState } from "@/components/EmptyState";
+import { SearchIcon } from "@/components/Icons";
 import { getVenues } from "@/lib/queries";
 import { parseAmenityParam } from "@/lib/amenities";
 
@@ -35,7 +36,7 @@ export default async function VenuesPage({
           <input name="q" defaultValue={q} className="field-input" placeholder="Search venues by name or city..." aria-label="Search venues" />
           {amenities && <input type="hidden" name="amenities" value={amenities} />}
           <button className="btn-or" style={{ padding: "0 1.25rem" }} aria-label="Search">
-            <i className="fas fa-search" />
+            <SearchIcon />
           </button>
         </form>
 

@@ -8,6 +8,7 @@ import { AmenityFilter } from "./AmenityFilter";
 import { FallbackCover } from "./FallbackCover";
 import { hasAllAmenities } from "@/lib/amenities";
 import { distanceKm } from "@/lib/utils";
+import { geoErrorMessage, GEO_UNSUPPORTED } from "@/lib/geoError";
 import { EVENT_TYPES, EVENT_TYPE_LABELS, EVENT_TYPE_COLORS, eventTypeLabel } from "@/lib/enums";
 
 type LatLng = { lat: number; lng: number };
@@ -71,7 +72,7 @@ export function MapExplorer({
 
   function locateMe() {
     if (!("geolocation" in navigator)) {
-      setLocateError("Location isn't available in this browser.");
+      setLocateError(GEO_UNSUPPORTED);
       return;
     }
     setLocating(true);
@@ -85,11 +86,7 @@ export function MapExplorer({
         setLocating(false);
       },
       (err) => {
-        setLocateError(
-          err.code === err.PERMISSION_DENIED
-            ? "Location permission denied. Allow it to search near you."
-            : "Couldn't get your location. Try again.",
-        );
+        setLocateError(geoErrorMessage(err));
         setLocating(false);
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
@@ -182,6 +179,14 @@ export function MapExplorer({
     );
   }, [points, bounds]);
 
+  // How many events vs venues are currently plotted. Used to warn first-time
+  // visitors when the map is all venues because upcoming events are sparse, so
+  // the cyan pins don't read as "events".
+  const shownEvents = points.filter((p) => p.kind === "event").length;
+  const shownVenues = points.filter((p) => p.kind === "venue").length;
+  const venueHeavy =
+    showEvents && showVenues && !includePast && shownEvents === 0 && shownVenues > 0;
+
   // Active-filter chips.
   const chips: { key: string; label: string; onClear: () => void }[] = [];
   if (query) chips.push({ key: "q", label: `“${query}”`, onClear: () => setQuery("") });
@@ -225,6 +230,47 @@ export function MapExplorer({
             <i className={`fas ${mobileFiltersOpen ? "fa-chevron-up" : "fa-sliders"}`} /> Filters
           </button>
         </div>
+
+        {/* Mobile-only quick actions — keep the most-used filters one tap away
+            without opening the collapsed filter panel. */}
+        <div className="map-quick">
+          <button
+            type="button"
+            onClick={() => setQuick((cur) => (cur === "weekend" ? null : "weekend"))}
+            className="tag"
+            aria-pressed={quick === "weekend"}
+            style={{
+              borderColor: quick === "weekend" ? "var(--or)" : "var(--bdr2)",
+              color: quick === "weekend" ? "#fff" : "var(--txt)",
+              background: quick === "weekend" ? "rgba(255,95,31,.18)" : "var(--card2)",
+            }}
+          >
+            <i className="fas fa-calendar-week" style={{ marginRight: 5, color: "var(--or)" }} /> This weekend
+          </button>
+          <button
+            type="button"
+            onClick={userLocation ? clearLocation : locateMe}
+            disabled={locating}
+            className="tag"
+            aria-pressed={!!userLocation}
+            style={{
+              borderColor: userLocation ? "var(--or)" : "var(--bdr2)",
+              color: userLocation ? "#fff" : "var(--txt)",
+              background: userLocation ? "rgba(255,95,31,.18)" : "var(--card2)",
+            }}
+          >
+            <i
+              className={`fas ${locating ? "fa-spinner fa-spin" : userLocation ? "fa-xmark" : "fa-location-crosshairs"}`}
+              style={{ marginRight: 5, color: "var(--or)" }}
+            />
+            {locating ? "Locating…" : userLocation ? "Clear near me" : "Near me"}
+          </button>
+        </div>
+        {locateError && (
+          <p className="map-quick-err" style={{ fontSize: ".72rem", color: "#ff6b5e", margin: ".1rem 0 0" }}>
+            {locateError}
+          </p>
+        )}
 
         <div className="map-filters-scroll">
           <div className={`map-filters${mobileFiltersOpen ? " open" : ""}`}>
@@ -354,6 +400,46 @@ export function MapExplorer({
             <button onClick={clearAll} className="btn-ghost" style={{ padding: ".3rem .7rem", fontSize: ".78rem" }}>
               <i className="fas fa-rotate-left" /> Clear
             </button>
+          </div>
+        )}
+
+        {/* Venue-heavy hint — when there are no upcoming events to show, make
+            clear the remaining (cyan) pins are venues, not events. */}
+        {venueHeavy && (
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: ".55rem",
+              padding: ".75rem .85rem",
+              border: "1px solid var(--bdr2)",
+              borderLeft: "3px solid #00BCD4",
+              borderRadius: 8,
+              background: "rgba(0,188,212,.08)",
+            }}
+          >
+            <span style={{ fontSize: ".82rem", color: "var(--txt)", lineHeight: 1.45 }}>
+              <i className="fas fa-circle-info" style={{ color: "#00BCD4", marginRight: 6 }} />
+              No upcoming events on the map right now — the <strong style={{ color: "#00BCD4" }}>cyan pins</strong> are {shownVenues} venue{shownVenues === 1 ? "" : "s"} looking to host.
+            </span>
+            <div style={{ display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
+              <button
+                type="button"
+                onClick={() => setIncludePast(true)}
+                className="tag"
+                style={{ borderColor: "var(--or)", color: "#fff", background: "rgba(255,95,31,.18)" }}
+              >
+                <i className="fas fa-clock-rotate-left" style={{ marginRight: 5 }} /> Show past meets
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowVenues(false)}
+                className="tag"
+                style={{ borderColor: "var(--bdr2)", color: "var(--mut)", background: "transparent" }}
+              >
+                Hide venues
+              </button>
+            </div>
           </div>
         )}
 
@@ -491,6 +577,19 @@ export function MapExplorer({
         .map-filters-toggle {
           display: none;
         }
+        .map-quick {
+          display: none;
+          gap: 0.5rem;
+          flex-wrap: wrap;
+          flex: 0 0 auto;
+        }
+        .map-quick .tag {
+          font-size: 0.82rem;
+          padding: 0.5rem 0.85rem;
+        }
+        .map-quick-err {
+          display: none;
+        }
         .map-legend {
           display: flex;
           flex-wrap: wrap;
@@ -528,6 +627,12 @@ export function MapExplorer({
           }
           .map-filters-toggle {
             display: inline-flex;
+          }
+          .map-quick {
+            display: flex;
+          }
+          .map-quick-err {
+            display: block;
           }
           .map-map {
             order: -1;

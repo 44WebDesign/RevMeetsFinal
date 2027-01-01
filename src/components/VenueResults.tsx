@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { VenueCard, type VenueCardData } from "./VenueCard";
 import { EmptyState } from "./EmptyState";
 import { distanceKm } from "@/lib/utils";
+import { geoErrorMessage, GEO_UNSUPPORTED } from "@/lib/geoError";
 
 const RADII = [0, 5, 10, 25, 50, 100];
 
@@ -20,7 +21,7 @@ export function VenueResults({ venues }: { venues: VenueCardData[] }) {
 
   function locate() {
     if (!("geolocation" in navigator)) {
-      setError("Location isn't available in this browser.");
+      setError(GEO_UNSUPPORTED);
       return;
     }
     setLocating(true);
@@ -31,11 +32,7 @@ export function VenueResults({ venues }: { venues: VenueCardData[] }) {
         setLocating(false);
       },
       (err) => {
-        setError(
-          err.code === err.PERMISSION_DENIED
-            ? "Location permission denied. Allow it to search near you."
-            : "Couldn't get your location. Try again.",
-        );
+        setError(geoErrorMessage(err));
         setLocating(false);
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },

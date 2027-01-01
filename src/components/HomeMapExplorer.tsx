@@ -7,6 +7,7 @@ import { AmenityFilter } from "./AmenityFilter";
 import { UkDateField } from "./UkDateField";
 import { hasAllAmenities } from "@/lib/amenities";
 import { distanceKm } from "@/lib/utils";
+import { geoErrorMessage, GEO_UNSUPPORTED } from "@/lib/geoError";
 import type { ExplorerEvent } from "@/lib/queries";
 import {
   EVENT_TYPES,
@@ -39,7 +40,7 @@ export function HomeMapExplorer({ events }: { events: ExplorerEvent[] }) {
 
   function locateMe() {
     if (!("geolocation" in navigator)) {
-      setLocateError("Location isn't available in this browser.");
+      setLocateError(GEO_UNSUPPORTED);
       return;
     }
     setLocating(true);
@@ -52,11 +53,7 @@ export function HomeMapExplorer({ events }: { events: ExplorerEvent[] }) {
         setLocating(false);
       },
       (err) => {
-        setLocateError(
-          err.code === err.PERMISSION_DENIED
-            ? "Location permission denied. Allow it to search near you."
-            : "Couldn't get your location. Try again.",
-        );
+        setLocateError(geoErrorMessage(err));
         setLocating(false);
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },

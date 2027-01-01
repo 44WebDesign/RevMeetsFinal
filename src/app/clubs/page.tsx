@@ -1,5 +1,6 @@
 import { ClubCard } from "@/components/ClubCard";
 import { EmptyState } from "@/components/EmptyState";
+import { SearchIcon } from "@/components/Icons";
 import { getClubs } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +32,7 @@ export default async function ClubsPage({
         <form method="get" style={{ display: "flex", gap: ".5rem", maxWidth: 480, marginBottom: "2rem" }}>
           <input name="q" defaultValue={q} className="field-input" placeholder="Search clubs by name or area..." aria-label="Search clubs" />
           <button className="btn-or" style={{ padding: "0 1.25rem" }} aria-label="Search">
-            <i className="fas fa-search" />
+            <SearchIcon />
           </button>
         </form>
 

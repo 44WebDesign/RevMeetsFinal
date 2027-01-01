@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EVENT_TYPES, EVENT_TYPE_LABELS } from "@/lib/enums";
 import { UkDateField } from "./UkDateField";
+import { SearchIcon } from "./Icons";
 
 export function HeroSearch() {
   const router = useRouter();
@@ -88,7 +89,7 @@ export function HeroSearch() {
               width: "100%",
             }}
           >
-            <i className="fas fa-search" /> Search
+            <SearchIcon /> Search
           </button>
         </div>
       </div>

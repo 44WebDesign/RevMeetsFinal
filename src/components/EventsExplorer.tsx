@@ -11,6 +11,7 @@ import { AmenityFilter } from "./AmenityFilter";
 import { FallbackCover } from "./FallbackCover";
 import { hasAllAmenities } from "@/lib/amenities";
 import { distanceKm, formatDate } from "@/lib/utils";
+import { geoErrorMessage, GEO_UNSUPPORTED } from "@/lib/geoError";
 import type { ExplorerEvent } from "@/lib/queries";
 import {
   EVENT_TYPES,
@@ -81,7 +82,7 @@ export function EventsExplorer({
 
   function locateMe() {
     if (!("geolocation" in navigator)) {
-      setLocateError("Location isn't available in this browser.");
+      setLocateError(GEO_UNSUPPORTED);
       return;
     }
     setLocating(true);
@@ -96,11 +97,7 @@ export function EventsExplorer({
         setLocating(false);
       },
       (err) => {
-        setLocateError(
-          err.code === err.PERMISSION_DENIED
-            ? "Location permission denied. Allow it to search near you."
-            : "Couldn't get your location. Try again.",
-        );
+        setLocateError(geoErrorMessage(err));
         setLocating(false);
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
@@ -286,6 +283,42 @@ export function EventsExplorer({
               <ToggleBtn active={view === "list"} onClick={() => setView("list")} icon="fa-grip" label="List" />
             </div>
           </div>
+        </div>
+
+        {/* Mobile-only quick actions — the most-used filters stay one tap away
+            without opening the full (collapsed) filter panel. */}
+        <div className="ee-quick">
+          <button
+            type="button"
+            onClick={() => applyQuick("weekend")}
+            className="tag"
+            aria-pressed={quick === "weekend"}
+            style={{
+              borderColor: quick === "weekend" ? "var(--or)" : "var(--bdr2)",
+              color: quick === "weekend" ? "#fff" : "var(--txt)",
+              background: quick === "weekend" ? "rgba(255,95,31,.18)" : "var(--card2)",
+            }}
+          >
+            <i className="fas fa-calendar-week" style={{ marginRight: 5, color: "var(--or)" }} /> This weekend
+          </button>
+          <button
+            type="button"
+            onClick={userLocation ? clearLocation : locateMe}
+            disabled={locating}
+            className="tag"
+            aria-pressed={!!userLocation}
+            style={{
+              borderColor: userLocation ? "var(--or)" : "var(--bdr2)",
+              color: userLocation ? "#fff" : "var(--txt)",
+              background: userLocation ? "rgba(255,95,31,.18)" : "var(--card2)",
+            }}
+          >
+            <i
+              className={`fas ${locating ? "fa-spinner fa-spin" : userLocation ? "fa-xmark" : "fa-location-crosshairs"}`}
+              style={{ marginRight: 5, color: "var(--or)" }}
+            />
+            {locating ? "Locating…" : userLocation ? "Clear near me" : "Near me"}
+          </button>
         </div>
 
         {/* Collapsible filter body */}
@@ -540,6 +573,16 @@ export function EventsExplorer({
         .ee-filters-toggle {
           display: none;
         }
+        .ee-quick {
+          display: none;
+          gap: 0.5rem;
+          flex-wrap: wrap;
+          margin-top: 0.75rem;
+        }
+        .ee-quick .tag {
+          font-size: 0.82rem;
+          padding: 0.5rem 0.85rem;
+        }
         .ee-fields {
           display: flex;
           flex-wrap: wrap;
@@ -583,6 +626,9 @@ export function EventsExplorer({
         @media (max-width: 760px) {
           .ee-filters-toggle {
             display: inline-flex;
+          }
+          .ee-quick {
+            display: flex;
           }
           .ee-body {
             display: none;
