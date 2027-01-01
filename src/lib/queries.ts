@@ -68,7 +68,7 @@ export async function getEvents(
       club: { select: { name: true } },
       venue: { select: { amenities: true } },
       reviews: { select: { rating: true } },
-      _count: { select: { registrations: true } },
+      _count: { select: { registrations: true, savedBy: true } },
       ...(userId ? { savedBy: { where: { userId }, select: { id: true } } } : {}),
     },
   });
@@ -87,7 +87,7 @@ export async function getUpcomingSoon(take = 4, userId?: string): Promise<EventC
       club: { select: { name: true } },
       venue: { select: { amenities: true } },
       reviews: { select: { rating: true } },
-      _count: { select: { registrations: true } },
+      _count: { select: { registrations: true, savedBy: true } },
       ...(userId ? { savedBy: { where: { userId }, select: { id: true } } } : {}),
     },
   });
@@ -100,7 +100,7 @@ function toEventCard(userId?: string) {
     id: string; slug: string; title: string; description: string; type: string; city: string;
     startsAt: Date; imageUrl: string | null; amenities: string; featured: boolean; capacity: number | null;
     club?: { name: string } | null; venue?: { amenities: string } | null;
-    reviews: { rating: number }[]; _count: { registrations: number }; savedBy?: unknown[];
+    reviews: { rating: number }[]; _count: { registrations: number; savedBy?: number }; savedBy?: unknown[];
   }): EventCardData => ({
     id: e.id,
     slug: e.slug,
@@ -111,6 +111,7 @@ function toEventCard(userId?: string) {
     startsAt: e.startsAt.toISOString(),
     imageUrl: e.imageUrl,
     attendees: e._count.registrations,
+    interested: e._count.savedBy ?? 0,
     capacity: e.capacity,
     clubName: e.club?.name ?? null,
     amenities: e.amenities || e.venue?.amenities || "",
@@ -139,7 +140,7 @@ export async function getExplorerEvents(userId?: string): Promise<ExplorerEvent[
     club: { select: { name: true } },
     venue: { select: { amenities: true } },
     reviews: { select: { rating: true } },
-    _count: { select: { registrations: true } },
+    _count: { select: { registrations: true, savedBy: true } },
     ...(userId ? { savedBy: { where: { userId }, select: { id: true } } } : {}),
   } as const;
 
@@ -365,6 +366,13 @@ export async function getClubs(q?: string): Promise<ClubCardData[]> {
     include: {
       _count: { select: { follows: true, events: true } },
       reviews: { select: { rating: true } },
+      // Next upcoming published event — powers the "next meet" activity cue.
+      events: {
+        where: { status: "PUBLISHED", startsAt: { gte: new Date() } },
+        orderBy: { startsAt: "asc" },
+        take: 1,
+        select: { startsAt: true },
+      },
     },
   });
   return clubs.map((c) => ({
@@ -377,6 +385,7 @@ export async function getClubs(q?: string): Promise<ClubCardData[]> {
     categories: c.categories,
     followers: c._count.follows,
     events: c._count.events,
+    nextEventAt: c.events[0]?.startsAt.toISOString() ?? null,
     featured: c.featured,
     verified: c.verified,
     rating: c.reviews.length ? c.reviews.reduce((s, r) => s + r.rating, 0) / c.reviews.length : null,

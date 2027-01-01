@@ -71,7 +71,8 @@
 - ✅ Event detail pages: hero image, description, location map, organiser/club/venue links, price panel, **breadcrumbs** (with `BreadcrumbList` JSON-LD), and a **"More … events"** related strip (same type, upcoming) for onward discovery
 - ✅ **Finished-event state** — once an event's end (or start) has passed, its page shows a "Finished" badge and a "this event has finished" notice in place of the register/save/calendar actions and urgency cues; reviews and the photo wall stay open
 - ✅ **Register to attend** (one tap), cancel registration, live attendee counts
-- ✅ **Social proof on cards** — average star rating + review count, and a prominent "going" tally, surfaced on every event card
+- ✅ **Social proof on cards** — average star rating + review count, a bold **"going"** pill and an **"interested"** (saved) count, surfaced on every event card and the event page
+- ✅ **Distance on cards** — when a "near me" search is active, event (and venue) cards show how far away each one is ("12 km away"), and results sort nearest-first
 - ✅ **Honest urgency cues** — date-proximity badges (Today / Tomorrow / This weekend / In N days) and a "only N left" flag when an event with a real capacity is genuinely filling up; shown on cards and above the register button on the event page (derived from real data, never fabricated)
 - ✅ **Save / bookmark events** for later — a bookmark button on every event **card** (and the event page), plus a "Saved for Later" section on the enthusiast dashboard
 - ✅ **Recently viewed** — a per-browser strip (localStorage, works for anonymous visitors too) on the homepage and event pages, surfacing events you looked at so it's easy to return to them
@@ -100,6 +101,7 @@
 
 - ✅ Public club profiles: description, location, categories, cover image, website, follower count
 - ✅ Club directory (`/clubs`) with search
+- ✅ **Activity cue on club cards** — each card shows the club's **next meet date** (or "N events hosted" / "New club" when there's none), so the directory reads as live rather than a static follower tally; club pages carry a stats strip (next meet · upcoming · followers)
 - ✅ **Follow / unfollow** clubs (one tap, live counts)
 - ✅ **Clubs & venues follow each other** — a club or venue account can follow other clubs/venues (via the same Follow button), and the clubs/venues a profile follows are listed in a "Following" section on its public page (`ProfileFollowing`); the owner sees a prompt to follow others when empty
 - ✅ Club's **upcoming** events listed on its profile (past events excluded), with breadcrumbs + `BreadcrumbList` JSON-LD
@@ -114,6 +116,7 @@
 - ✅ Venues promote themselves as event locations: description, address, capacity, amenities, categories, photo, website, exact map pin
 - ✅ **Amenity catalog with icons** (22 options: parking, hot food, alcoholic drinks, kids area, smoking area, EV charging, track access, dyno…) — venues tick what they offer; shown as an icon block on the venue page
 - ✅ Venue directory (`/venues`) with search and **instant amenity filtering** (icon chips, URL-shareable)
+- ✅ **"Find venues near you"** — a prominent near-me control (geolocation + distance radius) sorts venues by distance and shows how far each is from you ("12 km away")
 - ✅ **Follow / unfollow** venues
 - ✅ **Upcoming** events held at a venue listed on its profile (past events excluded), with breadcrumbs + `BreadcrumbList` JSON-LD
 - ✅ **Photo gallery** — owners upload photos shown in a grid with lightbox on the public venue page
@@ -231,6 +234,7 @@
 
 | Date | Commit | Change |
 | --- | --- | --- |
+| 2027-01-01 | `cbbdc0c` | **Prominent "near me" + distance, social proof & activity cues:** the events explorer's **Near me** control is now highlighted and its **distance radius is always visible** ("within N km"); added a **"Find venues near you"** control to the venues page (distance radius + sort-by-distance; venues have coordinates). **Event and venue cards now show the distance** ("12 km away") when a location search is active. **"Going" is now a bold pill with an "Interested" (saved) count** beside it on event cards and the event page. **Club cards show a "Next meet {date}" activity cue** (or "N events hosted" / "New club"), with followers re-iconed as people; **club pages gained a stats strip** (next meet · upcoming · followers). Added `EventCardData.interested/distance`, `VenueCardData.distance`, `ClubCardData.nextEventAt` |
 | 2027-01-01 | `5e0a97f` | **UK date format + friendlier empty states:** all date input fields now display and accept UK format (dd/mm/yyyy) regardless of the browser locale, via a new `UkDateField`/`UkDateTimeField` (calendar popup retained; value still stored as ISO). Event/club/venue listings now show friendly empty states with clear CTAs — e.g. “Be the first to list a meet in {city}” → *Host an event*, “Suggest a venue”, “List your club” — plus context-aware variants for no-match searches (with *Clear filters*). New `EmptyState` component + `ukDate` helpers with unit tests (104 unit tests pass) |
 | 2026-12-31 | `964e192` | **Reverted button-contrast shade:** restored the original brand orange (`#FF5F1F`) on solid buttons and removed the `--or-btn`/`--or-btn-h` variables — the deeper AA-compliant shade was reverted by request to keep the brand colour exact |
 | 2026-12-31 | `c298b86` | **Accessible button contrast:** solid orange buttons now use a slightly deeper shade (`--or-btn` `#D2430A`, 4.62:1 against white; hover `--or-btn-h`) so white button text meets the WCAG AA 4.5:1 contrast ratio. The vibrant `#FF5F1F` is unchanged as the accent colour (links, borders, headings, logo). axe audit now reports zero colour-contrast violations |

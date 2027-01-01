@@ -16,6 +16,7 @@ import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { Breadcrumbs, breadcrumbLd } from "@/components/Breadcrumbs";
 import { JsonLd } from "@/components/JsonLd";
 import { getSavedEventIds, getFollowedProfiles } from "@/lib/queries";
+import { formatDate } from "@/lib/utils";
 import { absoluteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -209,6 +210,19 @@ export default async function ClubDetail({
                   </>
                 )}
               </p>
+              <div style={{ display: "flex", gap: "1.25rem", flexWrap: "wrap", marginTop: ".75rem", fontSize: ".9rem", color: "var(--mut)" }}>
+                {club.events[0] && (
+                  <span style={{ color: "var(--or)", fontWeight: 600 }}>
+                    <i className="fas fa-calendar-day" /> Next meet {formatDate(club.events[0].startsAt)}
+                  </span>
+                )}
+                <span>
+                  <i className="fas fa-calendar-check" style={{ color: "var(--or)" }} /> {club.events.length} upcoming
+                </span>
+                <span>
+                  <i className="fas fa-users" style={{ color: "var(--or)" }} /> {club._count.follows} follower{club._count.follows === 1 ? "" : "s"}
+                </span>
+              </div>
               <div style={{ marginTop: ".9rem" }}>
                 <ShareBar url={absoluteUrl(`/clubs/${club.slug}`)} title={club.name} />
               </div>

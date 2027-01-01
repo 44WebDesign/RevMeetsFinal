@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { MapView, type MapPoint, type MapBounds } from "./MapView";
-import { EventCard } from "./EventCard";
+import { EventCard, formatDistance } from "./EventCard";
 import { EmptyState } from "./EmptyState";
 import { UkDateField, isoToUk } from "./UkDateField";
 import { AmenityFilter } from "./AmenityFilter";
@@ -308,7 +308,9 @@ export function EventsExplorer({
               <UkDateField ariaLabel="Date to" className="field-input" style={{ minWidth: 0 }} value={to} onChange={(v) => { setTo(v); setQuick(null); }} />
             </div>
             <div style={{ flex: "0 0 auto" }}>
-              <label className="field-label">Near me</label>
+              <label className="field-label">
+                <i className="fas fa-location-crosshairs" style={{ color: "var(--or)" }} /> Near me
+              </label>
               <div style={{ display: "flex", gap: ".4rem" }}>
                 <button
                   onClick={userLocation ? clearLocation : locateMe}
@@ -319,13 +321,18 @@ export function EventsExplorer({
                   <i className={`fas ${locating ? "fa-spinner fa-spin" : userLocation ? "fa-xmark" : "fa-location-crosshairs"}`} />
                   {locating ? "Locating…" : userLocation ? "Clear" : "Use my location"}
                 </button>
-                {userLocation && (
-                  <select className="field-select" style={{ width: "auto" }} value={radius} onChange={(e) => setRadius(Number(e.target.value))}>
-                    {RADII.map((r) => (
-                      <option key={r} value={r}>{r === 0 ? "Any distance" : `${r} km`}</option>
-                    ))}
-                  </select>
-                )}
+                <select
+                  className="field-select"
+                  style={{ width: "auto" }}
+                  value={radius}
+                  onChange={(e) => setRadius(Number(e.target.value))}
+                  aria-label="Distance radius"
+                  title="Search radius (applies once you share your location)"
+                >
+                  {RADII.map((r) => (
+                    <option key={r} value={r}>{r === 0 ? "Any distance" : `within ${r} km`}</option>
+                  ))}
+                </select>
               </div>
             </div>
             <div style={{ flex: "0 0 auto" }}>
@@ -461,8 +468,10 @@ export function EventsExplorer({
                         <div style={{ fontSize: ".72rem", color: "var(--mut)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                           <i className="fas fa-calendar-alt" /> {formatDate(e.startsAt)} · {e.city}
                         </div>
-                        <div style={{ fontSize: ".7rem", color: "var(--mut)", marginTop: ".15rem" }}>
-                          <i className="fas fa-users" style={{ color: "var(--or)" }} /> {e.attendees} going
+                        <div style={{ fontSize: ".7rem", color: "var(--mut)", marginTop: ".15rem", display: "flex", gap: ".6rem", flexWrap: "wrap" }}>
+                          <span><i className="fas fa-users" style={{ color: "var(--or)" }} /> {e.attendees} going</span>
+                          {(e.interested ?? 0) > 0 && <span><i className="fas fa-heart" /> {e.interested}</span>}
+                          {e.distance != null && <span style={{ color: "var(--or)", fontWeight: 600 }}><i className="fas fa-location-crosshairs" /> {formatDistance(e.distance)}</span>}
                         </div>
                       </div>
                     </Link>

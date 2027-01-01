@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { VenueCard } from "@/components/VenueCard";
+import { VenueResults } from "@/components/VenueResults";
 import { VenueAmenityFilter } from "@/components/VenueAmenityFilter";
 import { EmptyState } from "@/components/EmptyState";
 import { getVenues } from "@/lib/queries";
@@ -61,11 +61,7 @@ export default async function VenuesPage({
             />
           )
         ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(340px,1fr))", gap: "1.5rem" }}>
-            {venues.map((v) => (
-              <VenueCard key={v.id} venue={v} />
-            ))}
-          </div>
+          <VenueResults venues={venues} />
         )}
       </div>
     </section>

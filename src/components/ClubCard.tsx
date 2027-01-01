@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { formatDate } from "@/lib/utils";
 import { FallbackCover } from "./FallbackCover";
 import { VerifiedBadge } from "./VerifiedBadge";
 
@@ -13,6 +14,8 @@ export type ClubCardData = {
   categories: string;
   followers: number;
   events: number;
+  /** ISO date of the club's next upcoming event, if any. */
+  nextEventAt?: string | null;
   featured?: boolean;
   verified?: boolean;
   rating?: number | null;
@@ -117,14 +120,21 @@ export function ClubCard({ club }: { club: ClubCardData }) {
             fontSize: ".82rem",
           }}
         >
-          <span>
-            <span style={{ color: "var(--or)" }}>
-              <i className="fas fa-calendar-check" />
-            </span>{" "}
-            {club.events} events
-          </span>
+          {club.nextEventAt ? (
+            <span style={{ color: "var(--or)", fontWeight: 600 }}>
+              <i className="fas fa-calendar-day" /> Next meet {formatDate(club.nextEventAt)}
+            </span>
+          ) : club.events > 0 ? (
+            <span style={{ color: "var(--mut)" }}>
+              <i className="fas fa-calendar-check" style={{ color: "var(--or)" }} /> {club.events} event{club.events === 1 ? "" : "s"} hosted
+            </span>
+          ) : (
+            <span style={{ color: "var(--mut)" }}>
+              <i className="fas fa-seedling" style={{ color: "var(--or)" }} /> New club
+            </span>
+          )}
           <span style={{ color: "var(--mut)" }}>
-            <i className="fas fa-heart" /> {club.followers} followers
+            <i className="fas fa-users" /> {club.followers}
           </span>
         </div>
       </div>

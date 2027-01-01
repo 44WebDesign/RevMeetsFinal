@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { AmenityIcons } from "./AmenityIcons";
+import { formatDistance } from "./EventCard";
 import { FallbackCover } from "./FallbackCover";
 import { VerifiedBadge } from "./VerifiedBadge";
 
@@ -22,6 +23,8 @@ export type VenueCardData = {
   verified?: boolean;
   rating?: number | null;
   reviewCount?: number;
+  /** Kilometres from the user's location, when a "near me" search is active. */
+  distance?: number;
 };
 
 export function VenueCard({ venue }: { venue: VenueCardData }) {
@@ -93,6 +96,11 @@ export function VenueCard({ venue }: { venue: VenueCardData }) {
           }}
         >
           <span><i className="fas fa-location-dot" /> {venue.city}</span>
+          {venue.distance != null && (
+            <span style={{ color: "#00BCD4", fontWeight: 600 }}>
+              <i className="fas fa-location-crosshairs" /> {formatDistance(venue.distance)}
+            </span>
+          )}
           {venue.rating != null && (
             <span style={{ color: "#00BCD4", fontWeight: 600 }}>
               <i className="fas fa-star" /> {venue.rating.toFixed(1)}

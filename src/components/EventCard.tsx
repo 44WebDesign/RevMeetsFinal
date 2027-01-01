@@ -17,6 +17,7 @@ export type EventCardData = {
   startsAt: string | Date;
   imageUrl?: string | null;
   attendees: number;
+  interested?: number;
   capacity?: number | null;
   clubName?: string | null;
   amenities?: string;
@@ -24,7 +25,14 @@ export type EventCardData = {
   featured?: boolean;
   rating?: number | null;
   reviewCount?: number;
+  /** Kilometres from the user's location, when a "near me" search is active. */
+  distance?: number;
 };
+
+export function formatDistance(km: number): string {
+  if (km < 1) return "<1 km away";
+  return `${Math.round(km)} km away`;
+}
 
 export function EventCard({ event }: { event: EventCardData }) {
   const color = eventTypeColor(event.type);
@@ -136,6 +144,11 @@ export function EventCard({ event }: { event: EventCardData }) {
           <span>
             <i className="fas fa-location-dot" /> {event.city}
           </span>
+          {event.distance != null && (
+            <span style={{ color: "var(--or)", fontWeight: 600 }}>
+              <i className="fas fa-location-crosshairs" /> {formatDistance(event.distance)}
+            </span>
+          )}
         </div>
         <h3 style={{ fontSize: "1.08rem", fontWeight: 700, marginBottom: ".4rem", lineHeight: 1.25 }}>
           {event.title}
@@ -185,9 +198,42 @@ export function EventCard({ event }: { event: EventCardData }) {
               </>
             )}
           </span>
-          <span style={{ fontSize: ".82rem", color: "var(--txt)", fontWeight: 600 }}>
-            <i className="fas fa-users" style={{ color: "var(--or)" }} /> {event.attendees}{" "}
-            <span style={{ color: "var(--mut)", fontWeight: 400 }}>going</span>
+          <span style={{ display: "flex", alignItems: "center", gap: ".4rem" }}>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: ".3rem",
+                fontSize: ".8rem",
+                fontWeight: 700,
+                color: "var(--or)",
+                background: "rgba(255,95,31,.12)",
+                border: "1px solid rgba(255,95,31,.35)",
+                borderRadius: 999,
+                padding: ".2rem .55rem",
+              }}
+            >
+              <i className="fas fa-users" /> {event.attendees}
+              <span style={{ fontWeight: 400 }}>going</span>
+            </span>
+            {(event.interested ?? 0) > 0 && (
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: ".3rem",
+                  fontSize: ".8rem",
+                  fontWeight: 600,
+                  color: "var(--mut)",
+                  border: "1px solid var(--bdr2)",
+                  borderRadius: 999,
+                  padding: ".2rem .55rem",
+                }}
+              >
+                <i className="fas fa-heart" /> {event.interested}
+                <span style={{ fontWeight: 400 }}>interested</span>
+              </span>
+            )}
           </span>
         </div>
         <span

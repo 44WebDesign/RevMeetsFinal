@@ -35,7 +35,7 @@ const getEvent = cache((slug: string) =>
       club: true,
       venue: true,
       organiser: { select: { name: true, avatarColor: true } },
-      _count: { select: { registrations: true } },
+      _count: { select: { registrations: true, savedBy: true } },
     },
   }),
 );
@@ -369,7 +369,31 @@ export default async function EventDetail({
           <div style={{ display: "flex", gap: "1.25rem", flexWrap: "wrap", marginTop: ".75rem", color: "rgba(245,245,245,.85)", fontSize: ".9rem" }}>
             <span><i className="fas fa-calendar-alt" style={{ color }} /> {formatDateTime(event.startsAt)}</span>
             <span><i className="fas fa-location-dot" style={{ color }} /> {event.city}{event.region ? `, ${event.region}` : ""}</span>
-            <span><i className="fas fa-users" style={{ color }} /> {event._count.registrations} going</span>
+          </div>
+          <div style={{ display: "flex", gap: ".6rem", flexWrap: "wrap", marginTop: ".85rem" }}>
+            <span
+              style={{
+                display: "inline-flex", alignItems: "center", gap: ".4rem",
+                fontSize: ".95rem", fontWeight: 700, color: "#fff",
+                background: color, borderRadius: 999, padding: ".35rem .85rem",
+              }}
+            >
+              <i className="fas fa-users" /> {event._count.registrations}
+              <span style={{ fontWeight: 500 }}>going</span>
+            </span>
+            {event._count.savedBy > 0 && (
+              <span
+                style={{
+                  display: "inline-flex", alignItems: "center", gap: ".4rem",
+                  fontSize: ".95rem", fontWeight: 700, color: "#fff",
+                  background: "rgba(255,255,255,.12)", border: "1px solid rgba(255,255,255,.25)",
+                  borderRadius: 999, padding: ".35rem .85rem",
+                }}
+              >
+                <i className="fas fa-heart" /> {event._count.savedBy}
+                <span style={{ fontWeight: 500 }}>interested</span>
+              </span>
+            )}
           </div>
         </div>
       </div>
