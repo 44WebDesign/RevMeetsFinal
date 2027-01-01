@@ -124,7 +124,7 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang="en" className={`${bebas.variable} ${inter.variable}`}>
+    <html lang="en-GB" className={`${bebas.variable} ${inter.variable}`}>
       <body>
         <JsonLd data={organizationLd} />
         <JsonLd data={websiteLd} />

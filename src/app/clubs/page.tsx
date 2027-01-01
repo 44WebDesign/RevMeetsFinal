@@ -1,4 +1,5 @@
 import { ClubCard } from "@/components/ClubCard";
+import { EmptyState } from "@/components/EmptyState";
 import { getClubs } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -35,9 +36,22 @@ export default async function ClubsPage({
         </form>
 
         {clubs.length === 0 ? (
-          <div className="card-surface" style={{ padding: "3rem", textAlign: "center", color: "var(--mut)" }}>
-            No clubs found.
-          </div>
+          q ? (
+            <EmptyState
+              icon="fas fa-users"
+              title={`No clubs found for “${q}”`}
+              message="We couldn’t find a club matching your search. Try a different name or area — or start your own and bring your community together."
+              primary={{ label: "List your club", href: "/register?role=ORGANISER", icon: "fas fa-plus" }}
+              secondary={{ label: "Clear search", href: "/clubs" }}
+            />
+          ) : (
+            <EmptyState
+              icon="fas fa-users"
+              title="No clubs listed yet"
+              message="Be the first to list your car club on RevMeets and start organising meets, shows and track days."
+              primary={{ label: "List your club", href: "/register?role=ORGANISER", icon: "fas fa-plus" }}
+            />
+          )
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(340px,1fr))", gap: "1.5rem" }}>
             {clubs.map((c) => (

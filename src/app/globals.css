@@ -387,9 +387,16 @@ nav.site-nav {
 /* Native date inputs carry an intrinsic min-width (the iOS/Safari picker UI)
    that ignores width:100% and overflows narrow single-column layouts. Strip the
    native appearance and let them shrink to their container on small screens. */
-input[type="date"].field-input {
+input[type="date"].field-input,
+input[type="time"].field-input {
   min-width: 0;
   max-width: 100%;
+}
+/* Render native date/time picker chrome (clock icon, calendar popup) in dark
+   mode so it stays legible on the dark theme. */
+input[type="time"].field-input,
+input[type="date"].field-input {
+  color-scheme: dark;
 }
 @media (max-width: 768px) {
   input[type="date"].field-input {

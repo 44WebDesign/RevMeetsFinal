@@ -6,6 +6,7 @@ import { LocationPicker } from "./LocationPicker";
 import { AddressAutocomplete } from "./AddressAutocomplete";
 import { ImageField } from "./ImageField";
 import { AmenityPicker } from "./AmenityPicker";
+import { UkDateTimeField } from "./UkDateField";
 import { amenityKeys, serializeAmenities } from "@/lib/amenities";
 import { EVENT_TYPES, EVENT_TYPE_LABELS } from "@/lib/enums";
 
@@ -212,10 +213,10 @@ export function EventForm({
       <SectionHeading icon="fa-location-dot" title="When & where" />
       <Row>
         <Field label="Starts at">
-          <input type="datetime-local" className="field-input" value={v.startsAt} onChange={(e) => set("startsAt", e.target.value)} required />
+          <UkDateTimeField ariaLabel="Start date" value={v.startsAt} onChange={(val) => set("startsAt", val)} />
         </Field>
         <Field label="Ends at (optional)">
-          <input type="datetime-local" className="field-input" value={v.endsAt} onChange={(e) => set("endsAt", e.target.value)} />
+          <UkDateTimeField ariaLabel="End date" value={v.endsAt} onChange={(val) => set("endsAt", val)} />
         </Field>
       </Row>
 

@@ -18,6 +18,7 @@
 - ✅ Self-hosted **Font Awesome** icons (bundled via `@fortawesome/fontawesome-free`, served from our own origin) — no runtime cdnjs fetch, so icons never vanish behind a firewall/blocker or during a CDN outage
 - ✅ **Installable PWA** — a web manifest (`app/manifest.ts`) with maskable icons, theme colour and standalone display, so the site can be added to a phone's home screen and opens chromeless like an app
 - ✅ Dark automotive theme (orange `#FF5F1F` accent), fully responsive (mobile nav, collapsing grids)
+- ✅ **UK date formatting throughout** — dates are displayed in UK format (`formatDate`/`formatDateTime`, `en-GB`), and all date input fields use a custom `UkDateField`/`UkDateTimeField` so they always show and accept `dd/mm/yyyy` regardless of the browser's locale (native calendar popup retained; value kept as ISO). `ukDate` helpers are unit-tested
 - ✅ **Readability & accessibility pass** — secondary text meets the 4.5:1 contrast threshold, cards carry subtle elevation, a keyboard `:focus-visible` ring, and `prefers-reduced-motion` support
 - ✅ **Branded image placeholders** — listings without a photo show an accent-tinted gradient cover (per event type / club / venue) instead of a repeated stock image
 - ✅ **Honest homepage stats** — real counts (incl. cities covered), rounded only when genuinely large, and hidden entirely until the site has enough activity to be credible
@@ -81,6 +82,7 @@
 - ✅ **Attendee photo wall** — registered attendees upload photos (with captions) to an event page; everyone can view them in a grid with lightbox; uploaders/admins can delete
 - ✅ Capacity limits — event shows "full" and blocks registration when reached
 - ✅ Auto-generated unique URL slugs
+- ✅ **Friendly empty states** — when a listing (events / clubs / venues) has no results, a clear empty-state card appears with context-aware copy and calls-to-action: e.g. "Be the first to list a meet in {city}" → *Host an event*, "Suggest a venue", "List your club"; no-match searches offer a *Clear filters* action (shared `EmptyState` component)
 
 ## 4. Interactive Map (core discovery feature)
 
@@ -229,6 +231,7 @@
 
 | Date | Commit | Change |
 | --- | --- | --- |
+| 2027-01-01 | `5e0a97f` | **UK date format + friendlier empty states:** all date input fields now display and accept UK format (dd/mm/yyyy) regardless of the browser locale, via a new `UkDateField`/`UkDateTimeField` (calendar popup retained; value still stored as ISO). Event/club/venue listings now show friendly empty states with clear CTAs — e.g. “Be the first to list a meet in {city}” → *Host an event*, “Suggest a venue”, “List your club” — plus context-aware variants for no-match searches (with *Clear filters*). New `EmptyState` component + `ukDate` helpers with unit tests (104 unit tests pass) |
 | 2026-12-31 | `964e192` | **Reverted button-contrast shade:** restored the original brand orange (`#FF5F1F`) on solid buttons and removed the `--or-btn`/`--or-btn-h` variables — the deeper AA-compliant shade was reverted by request to keep the brand colour exact |
 | 2026-12-31 | `c298b86` | **Accessible button contrast:** solid orange buttons now use a slightly deeper shade (`--or-btn` `#D2430A`, 4.62:1 against white; hover `--or-btn-h`) so white button text meets the WCAG AA 4.5:1 contrast ratio. The vibrant `#FF5F1F` is unchanged as the accent colour (links, borders, headings, logo). axe audit now reports zero colour-contrast violations |
 | 2026-12-30 | `be11139` | **QA sweep — accessibility fixes + gallery tests:** fixed accessibility issues found by an automated audit (axe) — added accessible names to icon-only search buttons and search/filter date, select and text inputs (home hero, home map, events explorer, clubs/venues search), the contact form and the account name/password fields; fixed an invalid `height="auto"` SVG attribute on the analytics chart. Added DB-backed integration tests for club/venue photo galleries (bucket separation, cascade delete) and profile bootstrap. Full suite green: 96 unit + 10 integration tests, `tsc` + `build` clean |

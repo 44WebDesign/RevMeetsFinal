@@ -5,6 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { MapView, type MapPoint, type MapBounds } from "./MapView";
 import { EventCard } from "./EventCard";
+import { EmptyState } from "./EmptyState";
+import { UkDateField, isoToUk } from "./UkDateField";
 import { AmenityFilter } from "./AmenityFilter";
 import { FallbackCover } from "./FallbackCover";
 import { hasAllAmenities } from "@/lib/amenities";
@@ -232,7 +234,7 @@ export function EventsExplorer({
   if (from || to) {
     chips.push({
       key: "dates",
-      label: quick ? QUICK_LABELS[quick] : `${from || "…"} → ${to || "…"}`,
+      label: quick ? QUICK_LABELS[quick] : `${from ? isoToUk(from) : "…"} → ${to ? isoToUk(to) : "…"}`,
       onClear: clearDates,
     });
   }
@@ -299,11 +301,11 @@ export function EventsExplorer({
             </div>
             <div style={{ flex: "0 1 140px", minWidth: 0 }}>
               <label className="field-label">From</label>
-              <input type="date" aria-label="Date from" className="field-input" style={{ minWidth: 0, fontSize: ".8rem", padding: ".55rem .5rem" }} value={from} onChange={(e) => { setFrom(e.target.value); setQuick(null); }} />
+              <UkDateField ariaLabel="Date from" className="field-input" style={{ minWidth: 0 }} value={from} onChange={(v) => { setFrom(v); setQuick(null); }} />
             </div>
             <div style={{ flex: "0 1 140px", minWidth: 0 }}>
               <label className="field-label">To</label>
-              <input type="date" aria-label="Date to" className="field-input" style={{ minWidth: 0, fontSize: ".8rem", padding: ".55rem .5rem" }} value={to} onChange={(e) => { setTo(e.target.value); setQuick(null); }} />
+              <UkDateField ariaLabel="Date to" className="field-input" style={{ minWidth: 0 }} value={to} onChange={(v) => { setTo(v); setQuick(null); }} />
             </div>
             <div style={{ flex: "0 0 auto" }}>
               <label className="field-label">Near me</label>
@@ -486,10 +488,30 @@ export function EventsExplorer({
       {/* LIST VIEW — card grid */}
       {view === "list" && (
         filtered.length === 0 ? (
-          <div className="card-surface" style={{ padding: "3rem", textAlign: "center", color: "var(--mut)" }}>
-            <i className="fas fa-magnifying-glass" style={{ fontSize: "1.5rem", display: "block", marginBottom: ".75rem" }} />
-            No events match your filters. Try widening them{!includePast ? " or including past events" : ""}.
-          </div>
+          city.trim() ? (
+            <EmptyState
+              icon="fas fa-calendar-plus"
+              title={`Be the first to list a meet in ${city.trim()}`}
+              message="No events here yet. If you run a club or know a meet happening in the area, put it on the map for everyone."
+              primary={{ label: "Host an event", href: "/register?role=ORGANISER", icon: "fas fa-plus" }}
+              secondary={{ label: "Clear filters", onClick: clearAll }}
+            />
+          ) : chips.length > 0 ? (
+            <EmptyState
+              icon="fas fa-magnifying-glass"
+              title="No events match your filters"
+              message={`Try widening them${!includePast ? " or including past events" : ""} — or be the one to host the next meet.`}
+              primary={{ label: "Clear filters", onClick: clearAll, icon: "fas fa-rotate-left" }}
+              secondary={{ label: "Host an event", href: "/register?role=ORGANISER" }}
+            />
+          ) : (
+            <EmptyState
+              icon="fas fa-calendar-plus"
+              title="No upcoming events yet"
+              message="Be the first to list a car meet, show or track day on RevMeets."
+              primary={{ label: "Host an event", href: "/register?role=ORGANISER", icon: "fas fa-plus" }}
+            />
+          )
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(260px,1fr))", gap: "1.25rem" }}>
             {filtered.map((e) => (

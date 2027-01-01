@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { VenueCard } from "@/components/VenueCard";
 import { VenueAmenityFilter } from "@/components/VenueAmenityFilter";
+import { EmptyState } from "@/components/EmptyState";
 import { getVenues } from "@/lib/queries";
 import { parseAmenityParam } from "@/lib/amenities";
 
@@ -43,9 +44,22 @@ export default async function VenuesPage({
         </Suspense>
 
         {venues.length === 0 ? (
-          <div className="card-surface" style={{ padding: "3rem", textAlign: "center", color: "var(--mut)" }}>
-            No venues found.
-          </div>
+          q || amenities ? (
+            <EmptyState
+              icon="fas fa-location-dot"
+              title={q ? `No venues found for “${q}”` : "No venues match those filters"}
+              message="Nothing matched your search. Try widening it — or know a great spot for a meet? Suggest a venue and help organisers find it."
+              primary={{ label: "Suggest a venue", href: "/register?role=VENUE", icon: "fas fa-plus" }}
+              secondary={{ label: "Clear filters", href: "/venues" }}
+            />
+          ) : (
+            <EmptyState
+              icon="fas fa-location-dot"
+              title="No venues listed yet"
+              message="Know a great spot for a car meet? Be the first to list a venue on RevMeets and put it on the map for organisers."
+              primary={{ label: "Suggest a venue", href: "/register?role=VENUE", icon: "fas fa-plus" }}
+            />
+          )
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(340px,1fr))", gap: "1.5rem" }}>
             {venues.map((v) => (

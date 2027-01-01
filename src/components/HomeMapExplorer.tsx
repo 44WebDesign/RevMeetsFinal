@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { MapView, type MapPoint } from "./MapView";
 import { AmenityFilter } from "./AmenityFilter";
+import { UkDateField } from "./UkDateField";
 import { hasAllAmenities } from "@/lib/amenities";
 import { distanceKm } from "@/lib/utils";
 import type { ExplorerEvent } from "@/lib/queries";
@@ -187,24 +188,22 @@ export function HomeMapExplorer({ events }: { events: ExplorerEvent[] }) {
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: ".5rem" }}>
               <div style={{ minWidth: 0 }}>
                 <label className="field-label">From</label>
-                <input
-                  type="date"
-                  aria-label="Date from"
+                <UkDateField
+                  ariaLabel="Date from"
                   className="field-input"
-                  style={{ minWidth: 0, fontSize: ".8rem", padding: ".55rem .5rem" }}
+                  style={{ minWidth: 0 }}
                   value={from}
-                  onChange={(e) => setFrom(e.target.value)}
+                  onChange={setFrom}
                 />
               </div>
               <div style={{ minWidth: 0 }}>
                 <label className="field-label">To</label>
-                <input
-                  type="date"
-                  aria-label="Date to"
+                <UkDateField
+                  ariaLabel="Date to"
                   className="field-input"
-                  style={{ minWidth: 0, fontSize: ".8rem", padding: ".55rem .5rem" }}
+                  style={{ minWidth: 0 }}
                   value={to}
-                  onChange={(e) => setTo(e.target.value)}
+                  onChange={setTo}
                 />
               </div>
             </div>

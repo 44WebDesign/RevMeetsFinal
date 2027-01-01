@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EVENT_TYPES, EVENT_TYPE_LABELS } from "@/lib/enums";
+import { UkDateField } from "./UkDateField";
 
 export function HeroSearch() {
   const router = useRouter();
@@ -56,12 +57,11 @@ export function HeroSearch() {
           <label className="field-label">
             <i className="fas fa-calendar" /> Date From
           </label>
-          <input
-            type="date"
+          <UkDateField
             className="field-input"
-            aria-label="Date from"
+            ariaLabel="Date from"
             value={from}
-            onChange={(e) => setFrom(e.target.value)}
+            onChange={setFrom}
           />
         </div>
         <div>
